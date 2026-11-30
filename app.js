@@ -1,0 +1,330 @@
+/* ================= app ================= */
+const $=s=>document.querySelector(s);
+const h=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=n=>String(n).replace(/\s*\([^()]*\)\s*$/,"").replace(/^\d+\s+/,"").trim().toLowerCase();
+const splitMol=n=>String(n).split(/ \+ | · /).map(norm).filter(Boolean);
+const splitCof=s=>String(s||"").split(/,\s*| → | \/ /).map(norm).filter(Boolean);
+const PBY={};P.forEach(p=>PBY[p.id]=p);
+const isMulti=e=>typeof e==="string"&&e.charAt(0)==="*";
+const enzName=id=>{const e=E[id];return e?(e.ab||e.n):id;};
+const DIR={"+":["up","↑","활성↑"],"-":["down","↓","억제↓"],"~":["mix","~","혼합"]};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+
+/* indexes */
+const MOLIDX={},ENZUSE={};
+P.forEach(p=>p.segs.forEach((sg,si)=>sg.steps.forEach(st=>{
+  const add=(nm,role,disp)=>{(MOLIDX[nm]=MOLIDX[nm]||[]).push({pid:p.id,si:si,role:role,disp:disp});};
+  splitMol(st.s).forEach(m=>add(m,"substrate",st.s));
+  splitMol(st.p).forEach(m=>add(m,"product",st.p));
+  splitCof(st.i).forEach(m=>add(m,"co-substrate",st.i));
+  splitCof(st.o).forEach(m=>add(m,"co-product",st.o));
+  if(!isMulti(st.e)){(ENZUSE[st.e]=ENZUSE[st.e]||[]);if(!ENZUSE[st.e].some(u=>u.pid===p.id&&u.si===si))ENZUSE[st.e].push({pid:p.id,si:si});}
+})));
+function hubFor(nm){const n=norm(nm);return HUBS.find(hb=>hb.match.indexOf(n)>=0);}
+
+/* state */
+const ui=store.get("mpa.ui",{});
+const S={view:"map",pid:PBY[ui.pid]?ui.pid:"gng",sel:null,st:ui.st||"none",hide:false,rev:new Set(),hub:"acetylcoa",cmp:0,
+  q:{chs:new Set([22,23,24,25]),types:new Set(["rx","prod","loc","reg","state","concept"]),cur:null,done:false,pick:-1,recent:[],
+     score:store.get("mpa.score",{c:0,t:0,streak:0,best:0}),wrong:store.get("mpa.wrong",[])}};
+function saveUI(){store.set("mpa.ui",{pid:S.pid,st:S.st});}
+
+/* ---------- header ---------- */
+const sel=$("#stateSel");
+sel.innerHTML=STATES.map(s=>`<option value="${s.id}">${h(s.lab)}</option>`).join("");
+sel.value=S.st;
+sel.addEventListener("change",()=>{S.st=sel.value;saveUI();render();});
+
+/* ---------- map view ---------- */
+function fluxChip(d){if(!d)return"";const x=DIR[d];return `<span class="chip ${x[0]}">${x[1]} ${x[2]}</span>`;}
+function renderSide(){
+  let out="";
+  [22,23,24,25].forEach(c=>{
+    out+=`<h3><span class="chdot" style="background:var(--c${c})"></span>${h(CH[c])}</h3>`;
+    P.filter(p=>p.ch===c).forEach(p=>{
+      const d=S.st!=="none"&&p.pst?p.pst[S.st]:null;
+      out+=`<button class="pw" data-pid="${p.id}" aria-current="${p.id===S.pid}">${h(p.short)}${d?`<span class="flux" style="color:var(--${DIR[d][0]})">${DIR[d][1]}</span>`:""}</button>`;
+    });
+  });
+  $("#sideList").innerHTML=out;
+  const ps=$("#pwSel");
+  if(ps){
+    ps.innerHTML=[22,23,24,25].map(c=>`<optgroup label="${h(CH[c])}">${P.filter(p=>p.ch===c).map(p=>{const d=S.st!=="none"&&p.pst?p.pst[S.st]:null;return `<option value="${p.id}">${h(p.short)}${d?"  "+DIR[d][1]:""}</option>`;}).join("")}</optgroup>`).join("");
+    ps.value=S.pid;
+  }
+}
+const isPhone=()=>window.matchMedia("(max-width:760px)").matches;
+function syncSheet(){document.body.classList.toggle("sheet-open",S.view==="map"&&!!S.sel&&isPhone());}
+function closeSheet(){S.sel=null;renderCanvas();renderDetail();syncSheet();}
+function molBtn(name,loc){
+  const on=S.sel&&S.sel.t==="mol"&&splitMol(name).indexOf(S.sel.id)>=0;
+  return `<button class="mol l-${loc}${on?" sel":""}" data-mol="${h(name)}">${h(name)}<span class="lt">${h(LOC[loc]||"")}</span></button>`;
+}
+function rxBlock(p,si,ti,st){
+  let pill;
+  if(isMulti(st.e)){pill=`<span class="enz multi">⋯ ${h(st.e.slice(1))}</span>`;}
+  else{
+    const e=E[st.e]||{n:st.e};const key=p.id+"-"+si+"-"+ti;
+    let cls="enz";if(e.kind)cls+=" k-"+e.kind;
+    let arw="";
+    if(S.st!=="none"&&e.st&&e.st[S.st]){const d=DIR[e.st[S.st][0]];cls+=" st-"+d[0];arw=`<span class="arw">${d[1]}</span>`;}
+    if(S.sel&&S.sel.t==="enz"&&S.sel.id===st.e)cls+=" sel";
+    let label=h(e.ab||e.n);
+    if(S.hide&&!S.rev.has(key)&&e.kind!=="tr"&&e.kind!=="spont"){cls+=" hidden-name";label="? ? ?";arw="";}
+    pill=`<button class="${cls}" data-enz="${h(st.e)}" data-k="${key}" title="${h(e.n)}">${label}${arw}</button>`;
+  }
+  const kind=(!isMulti(st.e)&&E[st.e])?E[st.e].kind:"";
+  const rc="rx"+(st.rev?" rev":"")+(kind==="tr"?" tr":"")+(st.inh?" inh":"");
+  let cof="";
+  if(st.i)cof+=`<div>+ <b>${h(st.i)}</b></div>`;
+  if(st.o)cof+=`<div>→ ${h(st.o)}</div>`;
+  return `<div class="${rc}"><div class="ln"></div><div class="rx-body">${pill}${cof?`<div class="cof">${cof}</div>`:""}${st.inh?`<div class="inhnote">⊣ 억제/차단</div>`:""}${st.note?`<div class="cof">${h(st.note)}</div>`:""}</div></div>`;
+}
+function renderCanvas(){
+  const p=PBY[S.pid];
+  const d=S.st!=="none"&&p.pst?p.pst[S.st]:null;
+  let out=`<div class="pw-head"><div class="eyebrow" style="color:var(--c${p.ch})">${h(CH[p.ch])}</div>
+   <h2>${h(p.t)}</h2><div class="meta"><span class="chip">${h(p.tissue)}</span>${d?`<span class="chip ${DIR[d][0]}">${h(STATES.find(s=>s.id===S.st).short)}: 경로 flux ${DIR[d][1]}</span>`:""}</div>
+   <p class="sum">${h(p.sum)}</p>
+   <ul class="keyfacts">${p.key.map(k=>`<li>${h(k)}</li>`).join("")}</ul>
+   <div class="tools"><button class="toggle" id="hideBtn" aria-pressed="${S.hide}">${S.hide?"효소 이름 가림 · 클릭해 확인":"효소 이름 가리기 (자가 테스트)"}</button>
+   ${S.hide?`<button class="toggle" id="revealAll">모두 보기</button>`:""}
+   <div class="legend">${["cyto","mito","mem","er","perox","sig"].map(l=>`<span><i class="l-${l}"></i>${h(LOC[l])}</span>`).join("")}<span>⇅ 가역(glycolysis 공유) · ┆ 수송 · ⊣ 억제</span></div></div></div><div class="segs">`;
+  p.segs.forEach((sg,si)=>{
+    out+=`<section class="seg"><h4>${h(sg.lab)}<small>${h(LOC[sg.l]||"")}</small></h4><div class="chain">`;
+    const locOf={};let last=null;
+    sg.steps.forEach((st,ti)=>{
+      if(st.s!==last){const l=locOf[st.s]||st.sl||sg.l;out+=molBtn(st.s,l);}
+      out+=rxBlock(p,si,ti,st);
+      const pl=st.l||sg.l;locOf[st.p]=pl;out+=molBtn(st.p,pl);last=st.p;
+    });
+    out+=`</div>${sg.cycle?`<div class="loopnote"><b>↻ 반복</b> ${h(sg.cycle)}</div>`:""}</section>`;
+  });
+  out+="</div>";
+  $("#canvas").innerHTML=out;
+}
+function regList(reg){
+  if(!reg||!reg.length)return"";
+  return `<div class="dsec"><h5>조절자</h5><div class="reg">${reg.map(r=>{const c=r[0]==="+"?"p":r[0]==="-"?"m":"o";const sg=r[0]==="+"?"+":r[0]==="-"?"−":"·";return `<span class="sign ${c}">${sg}</span><span>${h(r[1])} <small>${h(r[2])}</small></span>`;}).join("")}</div></div>`;
+}
+function stTable(st){
+  const rows=STATES.filter(s=>s.id!=="none"&&st&&st[s.id]);
+  if(!rows.length)return `<div class="dsec"><h5>대사 상태별 반응</h5><p class="empty-hint">강의에서 이 효소의 상태별 조절은 따로 다루지 않았습니다.</p></div>`;
+  return `<div class="dsec"><h5>대사 상태별 반응</h5><table class="sttab">${rows.map(s=>{const v=st[s.id];const d=DIR[v[0]];return `<tr><td>${h(s.short)}</td><td><span class="chip ${d[0]}">${d[1]}</span> ${h(v[1])}</td></tr>`;}).join("")}</table></div>`;
+}
+function backBtn(){
+  if(isPhone())return `<div class="sheet-bar"><span class="grip" aria-hidden="true"></span><button class="linkbtn" id="closeSheet" aria-label="카드 닫기">닫기 ✕</button></div>`;
+  return window.innerWidth<1180?`<button class="linkbtn" id="toDiagram" style="margin-bottom:8px">↑ 도식으로 돌아가기</button>`:"";
+}
+function renderDetail(){
+  const el=$("#detail");const p=PBY[S.pid];
+  if(!S.sel){
+    const rows=STATES.filter(s=>s.id!=="none"&&p.pst&&p.pst[s.id]);
+    el.innerHTML=`<div class="eyebrow" style="color:var(--c${p.ch})">경로 요약</div><h3>${h(p.t)}</h3><p class="sub">효소(테두리 알약)나 분자(색 상자)를 누르면 여기에 자세한 카드가 열립니다.</p>
+    ${rows.length?`<div class="dsec"><h5>상태별 경로 flux</h5><table class="sttab">${rows.map(s=>{const d=DIR[p.pst[s.id]];return `<tr><td>${h(s.short)}</td><td><span class="chip ${d[0]}">${d[1]} ${d[2]}</span></td></tr>`;}).join("")}</table></div>`:""}
+    <div class="dsec"><h5>읽는 법</h5><p class="empty-hint">위→아래가 반응 방향입니다. 화살표 오른쪽의 <b>+</b>는 함께 들어가는 기질·보조인자, <b>→</b>는 함께 나오는 산물입니다. 상자 색은 세포 내 위치를 뜻합니다. 상단의 "대사 상태"를 바꾸면 효소가 활성(초록)·억제(빨강)·혼합(노랑)으로 칠해집니다.</p></div>`;
+    return;
+  }
+  if(S.sel.t==="enz"){
+    const id=S.sel.id,e=E[id]||{n:id};
+    const uses=(ENZUSE[id]||[]);
+    const kindLab={tr:"수송 / 이동",sig:"신호 · 조절 단백질",spont:"비효소적"}[e.kind]||"효소";
+    el.innerHTML=`${backBtn()}<div class="eyebrow" style="color:var(--c${e.ch||22})">${h(CH[e.ch]||"")}</div><h3>${h(e.n)}</h3>
+    <div class="meta"><span class="chip">${h(kindLab)}</span>${e.loc?`<span class="chip l-${e.loc}">${h(LOC[e.loc])}</span>`:""}${e.ab&&e.ab!==e.n?`<span class="chip">${h(e.ab)}</span>`:""}</div>
+    <div class="dsec"><h5>반응 (substrate → product)</h5><div class="rxbox">${h(e.rx)}</div></div>
+    ${e.co?`<div class="dsec"><h5>보조인자 · 구성</h5><div>${h(e.co)}</div></div>`:""}
+    ${e.mech?`<div class="dsec"><h5>작동 방식</h5><div>${h(e.mech)}</div></div>`:""}
+    ${regList(e.reg)}${stTable(e.st)}
+    ${e.cl?`<div class="dsec"><h5>약물 · 질환</h5><div class="note">${h(e.cl)}</div></div>`:""}
+    ${e.x?`<div class="dsec"><h5>다른 경로와의 연결</h5><div>${h(e.x)}</div></div>`:""}
+    ${uses.length?`<div class="dsec"><h5>등장하는 경로</h5><div class="linklist">${uses.map(u=>`<button class="linkbtn" data-go="${u.pid}|enz|${h(id)}">${h(PBY[u.pid].short)} · ${h(PBY[u.pid].segs[u.si].lab)}</button>`).join("")}</div></div>`:""}`;
+  }else{
+    const m=S.sel.id,list=MOLIDX[m]||[],hb=hubFor(m);
+    const roleLab={substrate:"기질",product:"산물","co-substrate":"함께 소모","co-product":"함께 생성"};
+    const seen={};const items=list.filter(u=>{const k=u.pid+u.si+u.role;if(seen[k])return false;seen[k]=1;return true;});
+    el.innerHTML=`${backBtn()}<div class="eyebrow">분자</div><h3>${h(S.sel.disp||m)}</h3>
+    ${hb?`<div class="dsec"><div class="note">${h(hb.sum)}</div><div class="linklist" style="margin-top:8px"><button class="linkbtn" data-hub="${hb.id}">연결 지도에서 보기 →</button></div></div>`:""}
+    <div class="dsec"><h5>이 분자가 등장하는 곳 (${items.length})</h5><div class="roles">${items.map(u=>`<div class="role" style="grid-template-columns:minmax(0,1fr)"><button class="linkbtn" data-go="${u.pid}|mol|${h(m)}"><b>${h(PBY[u.pid].short)}</b> · ${h(PBY[u.pid].segs[u.si].lab)} — ${h(roleLab[u.role])}</button></div>`).join("")}</div></div>`;
+  }
+}
+
+/* ---------- sim view ---------- */
+function renderSim(){
+  const sid=S.st==="none"?"fast":S.st;
+  const stObj=STATES.find(s=>s.id===sid);
+  let out=`<div class="pw-head"><div class="eyebrow" style="color:var(--accent)">조절 시뮬레이터</div><h2>${h(stObj.lab)}</h2><p class="sum">대사 상태를 고르면 신호가 어떤 순서로 퍼지는지, 어떤 경로·효소가 켜지고 꺼지는지 보여줍니다. 효소를 누르면 도식에서 해당 위치로 이동합니다 (선택한 상태가 도식에도 칠해집니다).</p></div>
+  <div class="states">${STATES.filter(s=>s.id!=="none").map(s=>`<button class="stcard" data-state="${s.id}" aria-pressed="${s.id===sid}"><b>${h(s.short)}</b><span>${h(s.desc)}</span></button>`).join("")}</div>
+  <div class="sim-grid"><div class="panel"><h3>신호 전달 순서</h3><ol class="cascade">${CASCADE[sid].map(c=>`<li>${h(c)}</li>`).join("")}</ol></div>
+  <div class="panel"><h3>경로 flux</h3>`;
+  [22,23,24,25].forEach(c=>{
+    const ps=P.filter(p=>p.ch===c&&p.pst&&p.pst[sid]);if(!ps.length)return;
+    out+=`<div class="subh" style="color:var(--c${c})">${h(CH[c])}</div><div class="fluxgrid">${ps.map(p=>`<button class="fluxrow" data-go="${p.id}||">${h(p.short)} ${fluxChip(p.pst[sid])}</button>`).join("")}</div>`;
+  });
+  const groups={"+":[],"-":[],"~":[]};
+  Object.keys(E).forEach(id=>{const e=E[id];if(e.st&&e.st[sid])groups[e.st[sid][0]].push(id);});
+  const gl={"+":"활성화되는 효소","-":"억제되는 효소","~":"혼합 / 조건부"};
+  out+=`<h3 style="margin-top:18px">효소별 변화</h3>`;
+  ["+","-","~"].forEach(g=>{
+    if(!groups[g].length)return;
+    out+=`<div class="subh">${gl[g]} (${groups[g].length})</div><div class="enzlist">${groups[g].map(id=>{const e=E[id],u=(ENZUSE[id]||[])[0];return `<button class="enzrow" data-go="${u?u.pid:S.pid}|enz|${id}"><span class="chip ${DIR[g][0]}">${DIR[g][1]}</span><span><b>${h(e.ab||e.n)}</b><small>${h(e.st[sid][1])}</small></span></button>`;}).join("")}</div>`;
+  });
+  out+=`</div></div>`;
+  $("#v-sim").innerHTML=out;
+}
+
+/* ---------- hub view ---------- */
+function wrapLabel(t,max){const parts=t.split(/ · | → | \/ /);const lines=[];parts.forEach(pt=>{if(pt.length<=max){lines.push(pt);return;}let cur="";pt.split(" ").forEach(w=>{if((cur+" "+w).trim().length>max&&cur){lines.push(cur);cur=w;}else cur=(cur+" "+w).trim();});if(cur)lines.push(cur);});return lines.slice(0,4);}
+function radial(hb){
+  const W=720,H=430,cx=360,cy=215,n=hb.roles.length;
+  let lines="",nodes="";
+  hb.roles.forEach((r,i)=>{
+    const a=-Math.PI/2+i*2*Math.PI/n,x=cx+270*Math.cos(a),y=cy+160*Math.sin(a),p=PBY[r[0]];
+    lines+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--c${p.ch})" stroke-width="1.6" opacity=".7"/>`;
+    nodes+=`<g data-go="${p.id}||" style="cursor:pointer" tabindex="0" role="button" aria-label="${h(p.short)}"><rect x="${(x-76).toFixed(1)}" y="${(y-18).toFixed(1)}" width="152" height="36" rx="7" fill="var(--surface)" stroke="var(--c${p.ch})" stroke-width="1.6"/><text x="${x.toFixed(1)}" y="${(y+4.5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${h(p.short)}</text></g>`;
+  });
+  const lab=wrapLabel(hb.n,15),lh=16,y0=cy-(lab.length-1)*lh/2+5;
+  return `<svg class="radial" viewBox="0 0 ${W} ${H}" role="img" aria-label="${h(hb.n)} 연결 지도">${lines}<circle cx="${cx}" cy="${cy}" r="66" fill="var(--ink)"/>${lab.map((l,i)=>`<text x="${cx}" y="${y0+i*lh}" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--surface)">${h(l)}</text>`).join("")}${nodes}</svg>`;
+}
+function renderHub(){
+  const hb=HUBS.find(x=>x.id===S.hub)||HUBS[0];
+  const kinds=["분자","분자 · 조절자","보조인자","조절자"];
+  let list="";
+  kinds.forEach(k=>{const hs=HUBS.filter(x=>x.kind===k);if(!hs.length)return;list+=`<h3>${h(k)}</h3>`+hs.map(x=>`<button data-hub="${x.id}" aria-current="${x.id===hb.id}">${h(x.n)}<small>${x.roles.length}</small></button>`).join("");});
+  const cmp=CMP[S.cmp];
+  $("#v-hub").innerHTML=`<div class="pw-head"><div class="eyebrow" style="color:var(--accent)">연결 지도</div><h2>챕터를 잇는 분자와 보조인자</h2><p class="sum">한 분자가 여러 경로에서 어떤 역할을 하는지 봅니다. 바깥 상자(챕터 색)를 누르면 그 경로 도식으로 이동합니다.</p></div>
+  <div class="hub-layout"><aside class="side hublist">${list}</aside><div style="min-width:0;display:grid;gap:18px">
+   <div class="panel"><div class="eyebrow">${h(hb.kind)}</div><h3 style="font-size:22px;margin:2px 0 6px">${h(hb.n)}</h3><p style="margin:0 0 8px;max-width:75ch">${h(hb.sum)}</p>
+    <div class="legend" style="margin-bottom:6px">${[22,23,24,25].map(c=>`<span><i style="background:var(--c${c})"></i>${h(CH[c])}</span>`).join("")}</div>
+    <div class="radial-wrap">${radial(hb)}</div>
+    <div class="roles">${hb.roles.map(r=>`<div class="role"><button class="linkbtn" data-go="${r[0]}||"><span class="chdot" style="background:var(--c${PBY[r[0]].ch})"></span> ${h(PBY[r[0]].short)}</button><div>${h(r[1])}</div></div>`).join("")}</div>
+    ${hb.enz?`<div class="dsec"><h5>관련 효소</h5><div class="linklist">${hb.enz.map(id=>{const u=(ENZUSE[id]||[])[0];return u?`<button class="linkbtn" data-go="${u.pid}|enz|${id}">${h(enzName(id))}</button>`:"";}).join("")}</div></div>`:""}
+   </div>
+   <div class="panel"><h3>대비해서 외우기</h3><div class="cmp-tabs">${CMP.map((c,i)=>`<button class="toggle" data-cmp="${i}" aria-pressed="${i===S.cmp}">${h(c.t)}</button>`).join("")}</div>
+    <div class="cmp-wrap"><table class="cmp"><thead><tr><th></th>${cmp.h.map(x=>`<th>${h(x)}</th>`).join("")}</tr></thead><tbody>${cmp.r.map(r=>`<tr>${r.map(c=>`<td>${h(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+  </div></div>`;
+}
+
+/* ---------- quiz ---------- */
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function uniqDistract(correct,pool,n){const seen=new Set([norm(correct)]);const out=[];shuffle(pool).forEach(x=>{const k=norm(x);if(out.length<n&&!seen.has(k)){seen.add(k);out.push(x);}});return out;}
+const QTYPES={rx:"반응 → 효소",prod:"효소 → 산물",loc:"위치",reg:"조절자",state:"상태 예측",concept:"개념"};
+function stepPool(){const r=[];P.forEach(p=>{if(!S.q.chs.has(p.ch))return;p.segs.forEach(sg=>sg.steps.forEach(st=>{const e=E[st.e];if(!isMulti(st.e)&&e&&!e.kind)r.push({p:p,st:st,e:e});}));});return r;}
+function enzPool(f){return Object.keys(E).filter(id=>S.q.chs.has(E[id].ch)&&f(E[id]));}
+function makeQ(type){
+  if(type==="concept"){const c=CQ.filter(q=>S.q.chs.has(q[0]));if(!c.length)return null;const q=pick(c);const ch=shuffle(q[2]);return {type,ch:q[0],key:"c"+q[1],text:h(q[1]),choices:ch,ans:ch.indexOf(q[2][0]),expl:q[3],go:q[4]+"||"};}
+  if(type==="rx"||type==="prod"){
+    const pool=stepPool();if(pool.length<5)return null;const it=pick(pool);
+    if(type==="rx"){
+      const nm=it.e.ab||it.e.n;const others=Object.keys(E).filter(id=>!E[id].kind&&id!==it.st.e).map(id=>E[id].ab||E[id].n);
+      const same=Object.keys(E).filter(id=>!E[id].kind&&id!==it.st.e&&E[id].ch===it.p.ch).map(id=>E[id].ab||E[id].n);
+      const d=uniqDistract(nm,same.length>=3?same:others,3);const ch=shuffle([nm].concat(d));
+      return {type,ch:it.p.ch,key:"r"+it.st.s+it.st.p,text:`다음 반응을 촉매하는 효소는?<br><span class="mono">${h(it.st.s)}${it.st.i?" + "+h(it.st.i):""} → ${h(it.st.p)}${it.st.o?" + "+h(it.st.o):""}</span>`,choices:ch,ans:ch.indexOf(nm),expl:`${it.e.n}: ${it.e.rx}. ${it.e.mech||""}`,go:it.p.id+"|enz|"+it.st.e};
+    }
+    const corr=it.st.p;const prods=[];P.forEach(p=>{if(p.ch===it.p.ch)p.segs.forEach(sg=>sg.steps.forEach(s=>prods.push(s.p)));});
+    const d=uniqDistract(corr,prods.filter(x=>norm(x)!==norm(it.st.s)),3);if(d.length<3)return null;const ch=shuffle([corr].concat(d));
+    return {type,ch:it.p.ch,key:"p"+it.st.s+it.st.p,text:`<b>${h(it.e.ab||it.e.n)}</b>이(가) <span class="mono">${h(it.st.s)}</span>에 작용해 만드는 product는?`,choices:ch,ans:ch.indexOf(corr),expl:`${it.e.rx}. ${it.e.mech||""}`,go:it.p.id+"|enz|"+it.st.e};
+  }
+  if(type==="loc"){
+    const locs=["cyto","mito","mem","er","perox","chloro"];
+    const ids=enzPool(e=>!e.kind&&locs.indexOf(e.loc)>=0);if(!ids.length)return null;const id=pick(ids),e=E[id];
+    const ch=shuffle([LOC[e.loc]].concat(shuffle(locs.filter(l=>l!==e.loc)).slice(0,3).map(l=>LOC[l])));
+    const u=(ENZUSE[id]||[])[0];
+    return {type,ch:e.ch,key:"l"+id,text:`<b>${h(e.n)}</b>이(가) 작동하는 세포 내 위치는?`,choices:ch,ans:ch.indexOf(LOC[e.loc]),expl:`${e.n} — ${LOC[e.loc]}. ${e.mech||""}`,go:(u?u.pid:S.pid)+"|enz|"+id};
+  }
+  if(type==="reg"){
+    const cand=[];enzPool(e=>e.reg).forEach(id=>E[id].reg.forEach(r=>{if((r[0]==="+"||r[0]==="-")&&/allosteric/.test(r[2]))cand.push([id,r]);}));
+    if(!cand.length)return null;const c=pick(cand),id=c[0],r=c[1],e=E[id];
+    const mine=e.reg.map(x=>norm(x[1]));
+    const pool=[];Object.keys(E).forEach(k=>(E[k].reg||[]).forEach(x=>{if(/allosteric/.test(x[2])&&mine.indexOf(norm(x[1]))<0)pool.push(x[1]);}));
+    const d=uniqDistract(r[1],pool,3);if(d.length<3)return null;const ch=shuffle([r[1]].concat(d));const u=(ENZUSE[id]||[])[0];
+    return {type,ch:e.ch,key:"g"+id+r[1],text:`다음 중 <b>${h(e.ab||e.n)}</b>의 allosteric <b>${r[0]==="+"?"activator":"inhibitor"}</b>는?`,choices:ch,ans:ch.indexOf(r[1]),expl:`${e.ab||e.n} 조절: `+e.reg.map(x=>`${x[0]==="+"?"(+)":x[0]==="-"?"(−)":"(·)"} ${x[1]}`).join(", "),go:(u?u.pid:S.pid)+"|enz|"+id};
+  }
+  if(type==="state"){
+    const cand=[];enzPool(e=>e.st).forEach(id=>Object.keys(E[id].st).forEach(s=>{const v=E[id].st[s][0];if(v==="+"||v==="-")cand.push([id,s]);}));
+    if(!cand.length)return null;const c=pick(cand),e=E[c[0]],v=e.st[c[1]],stl=STATES.find(s=>s.id===c[1]);
+    const opts=["증가 (활성화)","감소 (억제)","큰 변화 없음"];const u=(ENZUSE[c[0]]||[])[0];
+    return {type,ch:e.ch,key:"s"+c[0]+c[1],text:`<b>${h(stl.lab)}</b> 상태에서 <b>${h(e.ab||e.n)}</b>의 활성(또는 flux)은?`,choices:opts,ans:v[0]==="+"?0:1,expl:v[1],go:(u?u.pid:S.pid)+"|enz|"+c[0]};
+  }
+  return null;
+}
+function nextQ(){
+  const types=shuffle(Array.from(S.q.types));let q=null;
+  for(let t=0;t<30&&!q;t++){const c=makeQ(types[t%types.length]);if(c&&S.q.recent.indexOf(c.key)<0&&c.ans>=0&&new Set(c.choices).size===c.choices.length)q=c;}
+  if(!q)q=makeQ(types[0]);
+  S.q.cur=q;S.q.done=false;S.q.pick=-1;if(q){S.q.recent.push(q.key);if(S.q.recent.length>20)S.q.recent.shift();}
+  renderQuiz();
+}
+function answer(i){
+  const q=S.q.cur;if(!q||S.q.done)return;S.q.done=true;S.q.pick=i;const sc=S.q.score;sc.t++;
+  if(i===q.ans){sc.c++;sc.streak++;sc.best=Math.max(sc.best,sc.streak);}
+  else{sc.streak=0;S.q.wrong.unshift({q:q.text.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim(),a:q.choices[q.ans],go:q.go});S.q.wrong=S.q.wrong.slice(0,40);store.set("mpa.wrong",S.q.wrong);}
+  store.set("mpa.score",sc);renderQuiz();
+}
+function renderQuiz(){
+  const q=S.q.cur,sc=S.q.score;
+  let card;
+  if(!q)card=`<div class="qcard"><p class="qtext">선택한 범위에서 만들 수 있는 문제가 없습니다. 챕터나 유형을 더 선택하세요.</p></div>`;
+  else card=`<div class="qcard"><div class="qmeta"><span class="chip" style="color:var(--c${q.ch})">${h(CH[q.ch])}</span><span class="chip">${h(QTYPES[q.type])}</span></div>
+   <p class="qtext">${q.text}</p><div class="choices">${q.choices.map((c,i)=>{let cl="choice";if(S.q.done){if(i===q.ans)cl+=" right";else if(i===S.q.pick)cl+=" wrong";}return `<button class="${cl}" data-ans="${i}" ${S.q.done?"disabled":""}><span class="k">${"ABCD"[i]}</span><span>${h(c)}</span></button>`;}).join("")}</div>
+   ${S.q.done?`<div class="feedback"><b>${S.q.pick===q.ans?"정답":"오답"}</b> — ${h(q.expl)}</div>`:""}
+   <div class="qactions">${S.q.done?`<button class="btn" id="nextQ">다음 문제</button>`:`<button class="btn ghost" id="nextQ">건너뛰기</button>`}${S.q.done&&q.go?`<button class="btn ghost" data-go="${h(q.go)}">도식에서 보기</button>`:""}</div></div>`;
+  $("#v-quiz").innerHTML=`<div class="pw-head"><div class="eyebrow" style="color:var(--accent)">퀴즈</div><h2>대사 경로 자가 테스트</h2><p class="sum">문제는 도식 데이터에서 자동으로 만들어지는 유형(반응·산물·위치·조절자·상태)과 강의 핵심 개념 문제로 섞여 나옵니다. 틀린 문제는 오답 노트에 쌓입니다.</p></div>
+  <div class="quiz-layout"><div style="display:grid;gap:14px;min-width:0">
+   <div class="panel qsettings"><div class="row"><span class="lab">챕터</span>${[22,23,24,25].map(c=>`<button class="toggle" data-qch="${c}" aria-pressed="${S.q.chs.has(c)}">Ch.${c}</button>`).join("")}</div>
+   <div class="row"><span class="lab">유형</span>${Object.keys(QTYPES).map(t=>`<button class="toggle" data-qt="${t}" aria-pressed="${S.q.types.has(t)}">${h(QTYPES[t])}</button>`).join("")}</div></div>
+   ${card}</div>
+   <aside style="display:grid;gap:14px"><div class="panel"><h3>점수</h3><div class="score"><div><b>${sc.c}/${sc.t}</b><span>정답</span></div><div><b>${sc.streak}</b><span>연속</span></div><div><b>${sc.best}</b><span>최고 연속</span></div></div>
+   <div class="qactions"><button class="btn ghost" id="resetScore">점수 초기화</button></div></div>
+   <div class="panel"><h3>오답 노트 (${S.q.wrong.length})</h3>${S.q.wrong.length?`<ol class="wronglist">${S.q.wrong.map(w=>`<li>${h(w.q)}<br><b>→ ${h(w.a)}</b> ${w.go?`<button class="linkbtn" data-go="${h(w.go)}">도식</button>`:""}</li>`).join("")}</ol><div class="qactions"><button class="btn ghost" id="clearWrong">비우기</button></div>`:`<p class="empty-hint">아직 틀린 문제가 없습니다.</p>`}</div></aside></div>`;
+}
+
+/* ---------- routing & events ---------- */
+const VIEWS=["map","sim","hub","quiz"];
+function render(){
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.view===S.view?"page":"false"));
+  VIEWS.forEach(v=>{$("#v-"+v).hidden=v!==S.view;});
+  $(".statebar").hidden=!(S.view==="map");
+  sel.value=S.st;
+  syncSheet();
+  if(S.view==="map"){renderSide();renderCanvas();renderDetail();}
+  else if(S.view==="sim")renderSim();
+  else if(S.view==="hub")renderHub();
+  else if(S.view==="quiz"){if(!S.q.cur)nextQ();else renderQuiz();}
+}
+function setView(v){S.view=v;if(location.hash!=="#"+v){try{history.replaceState(null,"","#"+v);}catch(e){location.hash=v;}}render();window.scrollTo(0,0);}
+function go(spec){
+  const a=spec.split("|");S.pid=a[0]||S.pid;S.sel=a[1]==="enz"?{t:"enz",id:a[2]}:a[1]==="mol"?{t:"mol",id:a[2]}:null;saveUI();
+  setView("map");
+  if(S.sel){const t=S.sel.t==="enz"?document.querySelector(`.enz[data-enz="${CSS.escape(S.sel.id)}"]`):document.querySelector(".mol.sel");if(t)t.scrollIntoView({block:"center"});}
+}
+window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(VIEWS.indexOf(v)>=0&&v!==S.view){S.view=v;render();}});
+document.addEventListener("click",ev=>{
+  const t=ev.target.closest("button,[data-go]");if(!t)return;
+  if(t.dataset.view){setView(t.dataset.view);return;}
+  if(t.dataset.go!==undefined){go(t.dataset.go);return;}
+  if(t.dataset.pid){S.pid=t.dataset.pid;S.sel=null;S.rev.clear();saveUI();render();window.scrollTo(0,0);return;}
+  if(t.dataset.enz||t.dataset.mol){
+    if(t.dataset.enz){if(S.hide)S.rev.add(t.dataset.k);S.sel={t:"enz",id:t.dataset.enz};}
+    else S.sel={t:"mol",id:splitMol(t.dataset.mol)[0],disp:t.dataset.mol};
+    renderCanvas();renderDetail();syncSheet();$("#detail").scrollTop=0;
+    if(!isPhone()&&window.innerWidth<1180)$("#detail").scrollIntoView({behavior:"smooth",block:"start"});
+    return;}
+  if(t.id==="closeSheet"||t.id==="sheetScrim"){closeSheet();return;}
+  if(t.id==="toDiagram"){$("#canvas").scrollIntoView({behavior:"smooth",block:"start"});return;}
+  if(t.id==="hideBtn"){S.hide=!S.hide;S.rev.clear();renderCanvas();return;}
+  if(t.id==="revealAll"){S.hide=false;renderCanvas();return;}
+  if(t.dataset.state){S.st=t.dataset.state;saveUI();renderSim();return;}
+  if(t.dataset.hub){S.hub=t.dataset.hub;if(S.view!=="hub")setView("hub");else renderHub();return;}
+  if(t.dataset.cmp){S.cmp=+t.dataset.cmp;renderHub();return;}
+  if(t.dataset.ans){answer(+t.dataset.ans);return;}
+  if(t.id==="nextQ"){nextQ();return;}
+  if(t.dataset.qch){const c=+t.dataset.qch;if(S.q.chs.has(c)){if(S.q.chs.size>1)S.q.chs.delete(c);}else S.q.chs.add(c);nextQ();return;}
+  if(t.dataset.qt){const k=t.dataset.qt;if(S.q.types.has(k)){if(S.q.types.size>1)S.q.types.delete(k);}else S.q.types.add(k);nextQ();return;}
+  if(t.id==="resetScore"){S.q.score={c:0,t:0,streak:0,best:0};store.set("mpa.score",S.q.score);renderQuiz();return;}
+  if(t.id==="clearWrong"){S.q.wrong=[];store.set("mpa.wrong",[]);renderQuiz();return;}
+});
+document.addEventListener("change",ev=>{if(ev.target.id==="pwSel"){S.pid=ev.target.value;S.sel=null;S.rev.clear();saveUI();render();window.scrollTo(0,0);}});
+window.addEventListener("resize",()=>{syncSheet();});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&document.body.classList.contains("sheet-open")){closeSheet();return;}if((ev.key==="Enter"||ev.key===" ")&&ev.target.matches("g[data-go]")){ev.preventDefault();go(ev.target.dataset.go);}});
+(function init(){const v=location.hash.slice(1);if(VIEWS.indexOf(v)>=0)S.view=v;render();})();
