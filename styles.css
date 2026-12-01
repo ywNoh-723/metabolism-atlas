@@ -253,3 +253,48 @@ nav.tabs svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stro
   .qtext{font-size:16px}
 }
 @media (display-mode:standalone){.brand small{display:none}}
+
+/* ---------- overview map ---------- */
+.ov-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
+.ov-ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ov-ctl select,.ov-ctl input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:0}
+.ov-ctl input{width:260px;max-width:100%}
+.ov-hint{flex-basis:100%;margin:0;color:var(--muted);font-size:12.5px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ov-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.ov-wrap{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface);height:calc(100vh - 190px);min-height:420px}
+#ovSvg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#ovSvg:active{cursor:grabbing}
+.ov-title{font-family:var(--f-display);font-size:30px;font-weight:700;fill:var(--ink)}
+.ov-reg rect{fill-opacity:.06;stroke-opacity:.5;stroke-width:1.5}
+.ov-rt{font-family:var(--f-display);font-size:17px;font-weight:700;cursor:pointer}
+.ov-rt:not([data-go]){cursor:default}
+.ov-e{fill:none;stroke:var(--muted);stroke-width:1.8;opacity:.85}
+.ov-e.s-up{stroke:var(--up);stroke-width:2.6;opacity:1} .ov-e.s-down{stroke:var(--down);stroke-width:2.6;opacity:1} .ov-e.s-mix{stroke:var(--mix);stroke-width:2.6;opacity:1}
+.ov-l rect{fill:var(--surface);stroke:var(--line)}
+.ov-l text{font-size:11px;text-anchor:middle;fill:var(--muted);font-family:var(--f-body)}
+.ov-l.k{cursor:pointer}
+.ov-l.k rect{stroke:var(--accent)} .ov-l.k text{fill:var(--accent);font-weight:600}
+.ov-l.s-up rect{fill:var(--up-bg);stroke:var(--up)} .ov-l.s-up text{fill:var(--up)}
+.ov-l.s-down rect{fill:var(--down-bg);stroke:var(--down)} .ov-l.s-down text{fill:var(--down)}
+.ov-l.s-mix rect{fill:var(--mix-bg);stroke:var(--mix)} .ov-l.s-mix text{fill:var(--mix)}
+.ov-l.k:hover rect,.ov-l.sel rect{stroke-width:2.5}
+.ov-n{cursor:pointer}
+.ov-n rect{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1}
+.ov-n.dup rect{stroke-dasharray:4 3;stroke:var(--muted)}
+.ov-n text{font-size:13px;font-weight:500;text-anchor:middle;fill:var(--ink);font-family:var(--f-body)}
+.ov-n:hover rect,.ov-n.sel rect{stroke:var(--accent);stroke-width:2.5}
+#ovSvg.focus [data-p]{opacity:.16}
+#ovSvg.focus [data-p].on{opacity:1}
+#ovSvg.focus .ov-e.on{stroke:var(--accent);stroke-width:2.8}
+@media (max-width:1180px){.ov-layout{grid-template-columns:minmax(0,1fr)}.ov-layout .detail{position:static;max-height:none}}
+@media (max-width:760px){
+  .ov-hint{display:none}
+  .ov-ctl{flex:1 1 100%}
+  .ov-ctl select{flex:1 1 140px}.ov-ctl input{flex:1 1 160px;width:auto}
+  .ov-wrap{height:calc(100vh - 230px - env(safe-area-inset-bottom,0px));min-height:360px}
+  .ov-layout .detail{position:fixed}
+  nav.tabs{grid-template-columns:repeat(5,1fr)}
+  nav.tabs button{font-size:10.5px}
+}
+@media (max-width:760px){.tab-long{display:none}}

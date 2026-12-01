@@ -1,6 +1,6 @@
 /* Offline support: app shell is precached; Google Fonts are cached on first use. Bump VERSION when files change. */
-const VERSION = "atlas-v2";
-const SHELL = ["./", "./index.html", "./styles.css", "./data.js", "./app.js", "./manifest.webmanifest",
+const VERSION = "atlas-v4";
+const SHELL = ["./", "./index.html", "./styles.css", "./data.js", "./app.js", "./overview.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {

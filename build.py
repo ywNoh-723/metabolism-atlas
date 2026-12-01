@@ -44,6 +44,7 @@ def build_pwa(body):
 {body}
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script src="overview.js"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol !== "file:") {{
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {{}}));
@@ -57,7 +58,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {{
 
 def build_artifact(body):
     page = (f"<title>{TITLE}</title>\n<meta name=\"claude:viewport-fit-sides\" content=\"cover\">\n{FONTS}\n"
-            f"<style>\n{read('styles.css')}\n</style>\n{body}\n<script>\n{read('data.js')}\n{read('app.js')}\n</script>\n")
+            f"<style>\n{read('styles.css')}\n</style>\n{body}\n<script>\n{read('data.js')}\n{read('app.js')}\n{read('overview.js')}\n</script>\n")
     (ROOT.parent / "metabolism-atlas.html").write_text(page, encoding="utf-8")
 
 

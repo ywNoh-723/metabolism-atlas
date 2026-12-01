@@ -54,8 +54,10 @@ function renderSide(){
   }
 }
 const isPhone=()=>window.matchMedia("(max-width:760px)").matches;
-function syncSheet(){document.body.classList.toggle("sheet-open",S.view==="map"&&!!S.sel&&isPhone());}
-function closeSheet(){S.sel=null;renderCanvas();renderDetail();syncSheet();}
+const detailEl=()=>S.view==="overview"?$("#ovDetail"):$("#detail");
+function syncSheet(){document.body.classList.toggle("sheet-open",(S.view==="map"||S.view==="overview")&&!!S.sel&&isPhone());}
+function refreshSel(){if(S.view==="overview")ovHighlight();else renderCanvas();renderDetail();syncSheet();}
+function closeSheet(){S.sel=null;refreshSel();}
 function molBtn(name,loc){
   const on=S.sel&&S.sel.t==="mol"&&splitMol(name).indexOf(S.sel.id)>=0;
   return `<button class="mol l-${loc}${on?" sel":""}" data-mol="${h(name)}">${h(name)}<span class="lt">${h(LOC[loc]||"")}</span></button>`;
@@ -114,10 +116,16 @@ function stTable(st){
 }
 function backBtn(){
   if(isPhone())return `<div class="sheet-bar"><span class="grip" aria-hidden="true"></span><button class="linkbtn" id="closeSheet" aria-label="카드 닫기">닫기 ✕</button></div>`;
-  return window.innerWidth<1180?`<button class="linkbtn" id="toDiagram" style="margin-bottom:8px">↑ 도식으로 돌아가기</button>`:"";
+  return S.view==="map"&&window.innerWidth<1180?`<button class="linkbtn" id="toDiagram" style="margin-bottom:8px">↑ 도식으로 돌아가기</button>`:"";
 }
 function renderDetail(){
-  const el=$("#detail");const p=PBY[S.pid];
+  const el=detailEl();if(!el)return;const p=PBY[S.pid];
+  if(!S.sel&&S.view==="overview"){
+    el.innerHTML=`<div class="eyebrow" style="color:var(--accent)">전체 지도</div><h3>Ch.22–25 대사의 연결</h3><p class="sub">효소(알약)나 분자(상자)를 누르면 여기에 카드가 열립니다. 구역 제목을 누르면 그 경로의 상세 도식으로 이동합니다.</p>
+    <div class="dsec"><h5>읽는 법</h5><p class="empty-hint">화살표는 반응 방향, 양쪽 화살표는 가역 반응입니다. 상자 색은 세포 내 위치, 구역 테두리 색은 챕터(주황 22 · 분홍 23 · 파랑 24 · 초록 25)를 뜻합니다. 점선 상자는 다른 구역에 있는 분자를 다시 그려 둔 참조입니다.</p></div>
+    <div class="dsec"><h5>추천 따라가기</h5><ul class="cascade" style="padding-left:18px"><li>Acetyl-CoA를 찾아 TCA · ketone · FA 합성 · cholesterol로 갈라지는 길 보기</li><li>"경로 강조"에서 Gluconeogenesis를 골라 우회 효소 4개 확인</li><li>상단 "대사 상태"를 공복으로 바꿔 켜지는(초록) 효소와 꺼지는(빨강) 효소 비교</li><li>Propionyl-CoA에서 홀수 사슬 지방산과 Val·Ile·Met 분해가 만나는 지점 보기</li></ul></div>`;
+    return;
+  }
   if(!S.sel){
     const rows=STATES.filter(s=>s.id!=="none"&&p.pst&&p.pst[s.id]);
     el.innerHTML=`<div class="eyebrow" style="color:var(--c${p.ch})">경로 요약</div><h3>${h(p.t)}</h3><p class="sub">효소(테두리 알약)나 분자(색 상자)를 누르면 여기에 자세한 카드가 열립니다.</p>
@@ -280,14 +288,15 @@ function renderQuiz(){
 }
 
 /* ---------- routing & events ---------- */
-const VIEWS=["map","sim","hub","quiz"];
+const VIEWS=["overview","map","sim","hub","quiz"];
 function render(){
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.view===S.view?"page":"false"));
   VIEWS.forEach(v=>{$("#v-"+v).hidden=v!==S.view;});
-  $(".statebar").hidden=!(S.view==="map");
+  $(".statebar").hidden=!(S.view==="map"||S.view==="overview");
   sel.value=S.st;
   syncSheet();
   if(S.view==="map"){renderSide();renderCanvas();renderDetail();}
+  else if(S.view==="overview")renderOverview();
   else if(S.view==="sim")renderSim();
   else if(S.view==="hub")renderHub();
   else if(S.view==="quiz"){if(!S.q.cur)nextQ();else renderQuiz();}
@@ -300,15 +309,19 @@ function go(spec){
 }
 window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(VIEWS.indexOf(v)>=0&&v!==S.view){S.view=v;render();}});
 document.addEventListener("click",ev=>{
-  const t=ev.target.closest("button,[data-go]");if(!t)return;
+  const t=ev.target.closest("button,[data-go],[data-enz],[data-mol]");if(!t)return;
+  if(ovState.dragged&&t.closest("#ovSvg")){ovState.dragged=false;return;}
+  if(t.id==="ovIn"){ovZoom(1/1.4);return;}
+  if(t.id==="ovOut"){ovZoom(1.4);return;}
+  if(t.id==="ovFit"){ovFit();return;}
   if(t.dataset.view){setView(t.dataset.view);return;}
   if(t.dataset.go!==undefined){go(t.dataset.go);return;}
   if(t.dataset.pid){S.pid=t.dataset.pid;S.sel=null;S.rev.clear();saveUI();render();window.scrollTo(0,0);return;}
   if(t.dataset.enz||t.dataset.mol){
     if(t.dataset.enz){if(S.hide)S.rev.add(t.dataset.k);S.sel={t:"enz",id:t.dataset.enz};}
     else S.sel={t:"mol",id:splitMol(t.dataset.mol)[0],disp:t.dataset.mol};
-    renderCanvas();renderDetail();syncSheet();$("#detail").scrollTop=0;
-    if(!isPhone()&&window.innerWidth<1180)$("#detail").scrollIntoView({behavior:"smooth",block:"start"});
+    refreshSel();detailEl().scrollTop=0;
+    if(S.view==="map"&&!isPhone()&&window.innerWidth<1180)$("#detail").scrollIntoView({behavior:"smooth",block:"start"});
     return;}
   if(t.id==="closeSheet"||t.id==="sheetScrim"){closeSheet();return;}
   if(t.id==="toDiagram"){$("#canvas").scrollIntoView({behavior:"smooth",block:"start"});return;}
@@ -326,5 +339,5 @@ document.addEventListener("click",ev=>{
 });
 document.addEventListener("change",ev=>{if(ev.target.id==="pwSel"){S.pid=ev.target.value;S.sel=null;S.rev.clear();saveUI();render();window.scrollTo(0,0);}});
 window.addEventListener("resize",()=>{syncSheet();});
-document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&document.body.classList.contains("sheet-open")){closeSheet();return;}if((ev.key==="Enter"||ev.key===" ")&&ev.target.matches("g[data-go]")){ev.preventDefault();go(ev.target.dataset.go);}});
-(function init(){const v=location.hash.slice(1);if(VIEWS.indexOf(v)>=0)S.view=v;render();})();
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&document.body.classList.contains("sheet-open")){closeSheet();return;}if((ev.key==="Enter"||ev.key===" ")&&ev.target.matches("svg [role=button]")){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));}});
+document.addEventListener("DOMContentLoaded",()=>{const v=location.hash.slice(1);if(VIEWS.indexOf(v)>=0)S.view=v;render();});
