@@ -57,8 +57,12 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {{
 
 
 def build_artifact(body):
-    page = (f"<title>{TITLE}</title>\n<meta name=\"claude:viewport-fit-sides\" content=\"cover\">\n{FONTS}\n"
-            f"<style>\n{read('styles.css')}\n</style>\n{body}\n<script>\n{read('data.js')}\n{read('app.js')}\n{read('overview.js')}\n</script>\n")
+    page = (f"<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"utf-8\">\n"
+            f"<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\n"
+            f"<title>{TITLE}</title>\n{FONTS}\n"
+            f"<style>:root{{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}body{{margin:0}}[hidden]{{display:none!important}}</style>\n"
+            f"<style>\n{read('styles.css')}\n</style>\n</head>\n<body>\n{body}\n"
+            f"<script>\n{read('data.js')}\n{read('app.js')}\n{read('overview.js')}\n</script>\n</body>\n</html>\n")
     (ROOT.parent / "metabolism-atlas.html").write_text(page, encoding="utf-8")
 
 
