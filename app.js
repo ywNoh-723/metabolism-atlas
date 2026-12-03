@@ -25,7 +25,7 @@ function hubFor(nm){const n=norm(nm);return HUBS.find(hb=>hb.match.indexOf(n)>=0
 /* state */
 const ui=store.get("mpa.ui",{});
 const S={view:"map",pid:PBY[ui.pid]?ui.pid:"gng",sel:null,st:ui.st||"none",hide:false,rev:new Set(),hub:"acetylcoa",cmp:0,
-  q:{chs:new Set([22,23,24,25]),types:new Set(["rx","prod","loc","reg","key","state","concept"]),cur:null,done:false,pick:-1,recent:[],
+  q:{chs:new Set([22,23,24,25]),types:new Set(["rx","prod","loc","reg","key","drug","state","concept"]),cur:null,done:false,pick:-1,recent:[],
      score:store.get("mpa.score",{c:0,t:0,streak:0,best:0}),wrong:store.get("mpa.wrong",[])}};
 function saveUI(){store.set("mpa.ui",{pid:S.pid,st:S.st});}
 
@@ -149,6 +149,7 @@ function renderDetail(){
     ${e.mech?`<div class="dsec"><h5>작동 방식</h5><div>${h(e.mech)}</div></div>`:""}
     ${regList(e.reg)}${stTable(e.st)}
     ${e.cl?`<div class="dsec"><h5>약물 · 질환</h5><div class="note">${h(e.cl)}</div></div>`:""}
+    ${(DRUG_BY_ENZ[id]||[]).length?`<div class="dsec"><h5>관련 약물 · 질환</h5><div class="linklist">${DRUG_BY_ENZ[id].map(did=>{const d=DRUGS.find(x=>x.id===did);return `<button class="linkbtn" data-drug="${did}"><span class="dkind k-${d.kind}">${h(KIND_LAB[d.kind])}</span> ${h(d.n)}</button>`;}).join("")}</div></div>`:""}
     ${e.x?`<div class="dsec"><h5>다른 경로와의 연결</h5><div>${h(e.x)}</div></div>`:""}
     ${uses.length?`<div class="dsec"><h5>등장하는 경로</h5><div class="linklist">${uses.map(u=>`<button class="linkbtn" data-go="${u.pid}|enz|${h(id)}">${h(PBY[u.pid].short)} · ${h(PBY[u.pid].segs[u.si].lab)}</button>`).join("")}</div></div>`:""}`;
   }else{
@@ -221,7 +222,7 @@ function renderHub(){
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function uniqDistract(correct,pool,n){const seen=new Set([norm(correct)]);const out=[];shuffle(pool).forEach(x=>{const k=norm(x);if(out.length<n&&!seen.has(k)){seen.add(k);out.push(x);}});return out;}
-const QTYPES={rx:"반응 → 효소",prod:"효소 → 산물",loc:"위치",reg:"조절자",key:"핵심 단계",state:"상태 예측",concept:"개념"};
+const QTYPES={rx:"반응 → 효소",prod:"효소 → 산물",loc:"위치",reg:"조절자",key:"핵심 단계",drug:"약물 · 질환",state:"상태 예측",concept:"개념"};
 function stepPool(){const r=[];P.forEach(p=>{if(!S.q.chs.has(p.ch))return;p.segs.forEach(sg=>sg.steps.forEach(st=>{const e=E[st.e];if(!isMulti(st.e)&&e&&!e.kind)r.push({p:p,st:st,e:e});}));});return r;}
 function enzPool(f){return Object.keys(E).filter(id=>S.q.chs.has(E[id].ch)&&f(E[id]));}
 function makeQ(type){
@@ -252,6 +253,19 @@ function makeQ(type){
     const pool=[];Object.keys(E).forEach(k=>(E[k].reg||[]).forEach(x=>{if(/allosteric/.test(x[2])&&mine.indexOf(norm(x[1]))<0)pool.push(x[1]);}));
     const d=uniqDistract(r[1],pool,3);if(d.length<3)return null;const ch=shuffle([r[1]].concat(d));const u=(ENZUSE[id]||[])[0];
     return {type,ch:e.ch,key:"g"+id+r[1],text:`다음 중 <b>${h(e.ab||e.n)}</b>의 allosteric <b>${r[0]==="+"?"activator":"inhibitor"}</b>는?`,choices:ch,ans:ch.indexOf(r[1]),expl:`${e.ab||e.n} 조절: `+e.reg.map(x=>`${x[0]==="+"?"(+)":x[0]==="-"?"(−)":"(·)"} ${x[1]}`).join(", "),go:(u?u.pid:S.pid)+"|enz|"+id};
+  }
+  if(type==="drug"){
+    const ds=DRUGS.filter(d=>S.q.chs.has(d.ch));if(!ds.length)return null;const d=pick(ds);
+    if(d.kind!=="disease"&&d.act!=="indirect"&&Math.random()<.45){
+      const opts=Array.from(new Set(Object.keys(ACT).filter(k=>k!=="defect"&&k!=="indirect").map(k=>ACT[k][0])));const right=ACT[d.act][0];
+      const ch=shuffle([right].concat(shuffle(opts.filter(o=>o!==right)).slice(0,3)));
+      return {type,ch:d.ch,key:"da"+d.id,text:`<b>${h(d.n)}</b>은(는) 표적에 어떤 방식으로 작용하나?`,choices:ch,ans:ch.indexOf(right),expl:d.mech,go:"|drug|"+d.id};
+    }
+    const tid=d.targets[0][0],nm=E[tid].ab||E[tid].n;
+    const pool=Object.keys(E).filter(k=>k!==tid&&!E[k].kind&&E[k].ch===d.ch).map(k=>E[k].ab||E[k].n);
+    const dd=uniqDistract(nm,pool,3);const ch=shuffle([nm].concat(dd));
+    const q=d.kind==="disease"?`<b>${h(d.n)}</b>과 가장 직접 관련된 효소는?`:`<b>${h(d.n)}</b>의 표적 효소(또는 수용체)는?`;
+    return {type,ch:d.ch,key:"dt"+d.id,text:q,choices:ch,ans:ch.indexOf(nm),expl:`${d.n}: ${d.mech}`,go:"|drug|"+d.id};
   }
   if(type==="key"){
     const ids=enzPool(e=>e.key&&(e.key.t.indexOf("rl")>=0||e.key.t.indexOf("cm")>=0));if(!ids.length)return null;
@@ -302,7 +316,7 @@ function renderQuiz(){
 }
 
 /* ---------- routing & events ---------- */
-const VIEWS=["overview","map","sim","hub","quiz"];
+const VIEWS=["overview","map","sim","hub","drugs","quiz"];
 function render(){
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.view===S.view?"page":"false"));
   VIEWS.forEach(v=>{$("#v-"+v).hidden=v!==S.view;});
@@ -313,11 +327,12 @@ function render(){
   else if(S.view==="overview")renderOverview();
   else if(S.view==="sim")renderSim();
   else if(S.view==="hub")renderHub();
+  else if(S.view==="drugs")renderDrugs();
   else if(S.view==="quiz"){if(!S.q.cur)nextQ();else renderQuiz();}
 }
 function setView(v){S.view=v;if(location.hash!=="#"+v){try{history.replaceState(null,"","#"+v);}catch(e){location.hash=v;}}render();window.scrollTo(0,0);}
 function go(spec){
-  const a=spec.split("|");S.pid=a[0]||S.pid;S.sel=a[1]==="enz"?{t:"enz",id:a[2]}:a[1]==="mol"?{t:"mol",id:a[2]}:null;saveUI();
+  const a=spec.split("|");if(a[1]==="drug"){showDrug(a[2]);return;}S.pid=a[0]||S.pid;S.sel=a[1]==="enz"?{t:"enz",id:a[2]}:a[1]==="mol"?{t:"mol",id:a[2]}:null;saveUI();
   setView("map");
   if(S.sel){const t=S.sel.t==="enz"?document.querySelector(`.enz[data-enz="${CSS.escape(S.sel.id)}"]`):document.querySelector(".mol.sel");if(t)t.scrollIntoView({block:"center"});}
 }

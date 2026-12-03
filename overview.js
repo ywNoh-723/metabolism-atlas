@@ -150,7 +150,7 @@ function ovSvg() {
   });
   const tags = {};
   OV_E.forEach((e, i) => {
-    const g = ovEdgeGeom(e), o = e[5] || {}, st = ovEdgeState(e), ke = e[2] && E[e[2]] && E[e[2]].key, tg = (e[4] || "") + (ke ? " __key" : "");
+    const g = ovEdgeGeom(e), o = e[5] || {}, st = ovEdgeState(e), ke = e[2] && E[e[2]] && E[e[2]].key, tg = (e[4] || "") + (ke ? " __key" : "") + (e[2] && DRUG_BY_ENZ[e[2]] ? " __drug" : "");
     [e[0], e[1]].forEach(n => tags[n] = (tags[n] || "") + " " + tg);
     edges += `<path d="${g.d}" class="ov-e${st ? " s-" + st : ""}${ke ? " keye" : ""}" data-p="${tg}" data-ei="${i}" marker-end="url(#ovArr)"${o.rev ? ' marker-start="url(#ovArrS)"' : ""}/>`;
     const lab0 = e[3] === null ? (e[2] ? (OV_SHORT[e[2]] || enzName(e[2])) : "") : e[3], lab = lab0 && ke ? "◆ " + lab0 : lab0;
@@ -191,7 +191,7 @@ function renderOverview() {
   const el = $("#v-overview");
   const pids = Array.from(new Set(OV_E.map(e => (e[4] || "").split(" ")).flat().filter(Boolean)));
   el.innerHTML = `<div class="ov-bar">
-    <div class="ov-ctl"><label for="ovFocus" class="sr">강조할 경로</label><select id="ovFocus"><option value="">경로 강조: 전체</option><option value="__key">◆ 핵심 단계만 (rate-limiting · committed · 비가역)</option>${[22, 23, 24, 25].map(c => `<optgroup label="${h(CH[c])}">${P.filter(p => p.ch === c && pids.indexOf(p.id) >= 0).map(p => `<option value="${p.id}">${h(p.short)}</option>`).join("")}</optgroup>`).join("")}</select>
+    <div class="ov-ctl"><label for="ovFocus" class="sr">강조할 경로</label><select id="ovFocus"><option value="">경로 강조: 전체</option><option value="__key">◆ 핵심 단계만 (rate-limiting · committed · 비가역)</option><option value="__drug">약물 · 질환 관련 효소만</option>${[22, 23, 24, 25].map(c => `<optgroup label="${h(CH[c])}">${P.filter(p => p.ch === c && pids.indexOf(p.id) >= 0).map(p => `<option value="${p.id}">${h(p.short)}</option>`).join("")}</optgroup>`).join("")}</select>
     <input id="ovSearch" type="search" placeholder="분자·효소 찾기 (예: HMG-CoA, CPT-1)" autocomplete="off"></div>
     <div class="ov-ctl"><button class="toggle" id="ovIn" aria-label="확대">＋</button><button class="toggle" id="ovOut" aria-label="축소">－</button><button class="toggle" id="ovFit">전체 보기</button></div>
     <p class="ov-hint">드래그로 이동 · 휠/핀치로 확대 · 효소(알약)·분자(상자)를 누르면 카드, 구역 제목을 누르면 상세 도식으로 이동. 점선 상자는 다른 구역 분자의 참조입니다. ◆ 표시 효소는 핵심 단계입니다 (분홍 rate-limiting · 금색 committed · 회색 비가역).</p></div>

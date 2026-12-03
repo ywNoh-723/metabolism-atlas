@@ -45,6 +45,7 @@ def build_pwa(body):
 <script src="data.js"></script>
 <script src="app.js"></script>
 <script src="overview.js"></script>
+<script src="drugs.js"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol !== "file:") {{
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {{}}));
@@ -62,7 +63,7 @@ def build_artifact(body):
             f"<title>{TITLE}</title>\n{FONTS}\n"
             f"<style>:root{{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}body{{margin:0}}[hidden]{{display:none!important}}</style>\n"
             f"<style>\n{read('styles.css')}\n</style>\n</head>\n<body>\n{body}\n"
-            f"<script>\n{read('data.js')}\n{read('app.js')}\n{read('overview.js')}\n</script>\n</body>\n</html>\n")
+            f"<script>\n{read('data.js')}\n{read('app.js')}\n{read('overview.js')}\n{read('drugs.js')}\n</script>\n</body>\n</html>\n")
     (ROOT.parent / "metabolism-atlas.html").write_text(page, encoding="utf-8")
 
 
