@@ -960,3 +960,32 @@ const CQ=[
 [25,"Serine hydroxymethyltransferase(SHMT)의 대사적 의미는?",["Ser → Gly 전환과 함께 THF one-carbon 단위(N⁵,N¹⁰-methylene-THF)를 만든다","Ser을 pyruvate로 탈아미노한다","Cys 합성의 황을 공급한다","Sphingolipid 합성의 첫 단계다"],"PLP 의존. One-carbon pool의 주 공급원.","aasyn"],
 [25,"Val·Ile·Met 분해 산물이 Ch.23의 어떤 경로와 합류하는가?",["Propionyl-CoA → succinyl-CoA (홀수 사슬 지방산과 동일)","Malonyl-CoA → FA 합성","HMG-CoA → ketogenesis","Acyl-carnitine → β-oxidation"],"Propionyl-CoA carboxylase(biotin) → epimerase → mutase(B₁₂).","aacat"]
 ];
+/* ===== 핵심 단계: rl = rate-limiting, cm = committed, irr = 비가역 조절점 =====
+   src: "강의" = 강의 슬라이드에 명시, "교재" = 교재 일반지식(강의에 명시되지 않음) */
+const KEYSTEP={
+hk:{t:["irr"],p:"Glycolysis",src:"강의",why:"ΔG가 크게 음수인 첫 비가역 단계. GNG에서는 glucose-6-phosphatase가 우회한다. G-6-P는 glycogen·PPP로도 가므로 committed step은 아니다."},
+pfk1:{t:["cm","rl"],p:"Glycolysis",src:"교재",why:"F-1,6-BP는 glycolysis에만 쓰이므로 이 반응이 committed step이다. AMP·F-2,6-BP(+), ATP·citrate(−)로 조절되는 glycolysis의 주 조절점."},
+pk:{t:["irr"],p:"Glycolysis",src:"강의",why:"Glycolysis의 마지막 비가역 단계. GNG에서는 pyruvate carboxylase + PEPCK 두 효소로 우회한다. 간에서는 PKA 인산화로 꺼진다."},
+pc:{t:["irr"],p:"Gluconeogenesis",src:"강의",why:"GNG를 시작하는 비가역 우회 반응(강의: 'initiates the gluconeogenesis pathway'). Acetyl-CoA가 allosteric activator."},
+pepck:{t:["irr"],p:"Gluconeogenesis",src:"강의",why:"PC와 함께 pyruvate kinase를 우회. 주로 발현량(glucagon·cortisol↑, insulin↓)으로 조절된다."},
+fbpase1:{t:["irr"],p:"Gluconeogenesis",src:"강의",why:"PFK-1을 우회하는 비가역 반응이자 GNG의 핵심 allosteric 조절점 (AMP·F-2,6-BP 억제, citrate 활성). Metformin의 표적 반응."},
+g6pase:{t:["irr"],p:"Gluconeogenesis",src:"강의",why:"Hexokinase를 우회하는 마지막 비가역 단계. 간·신장 ER에만 있다. Allosteric이 아니라 기질 수준으로 조절."},
+g6pd:{t:["cm","rl"],p:"PPP",src:"강의",why:"PPP의 비가역 첫 단계이자 committed step(강의 Fig. 22.23), 'highly regulated'. NADP⁺/NADPH 비율이 활성을 결정한다."},
+gp:{t:["rl"],p:"Glycogenolysis",src:"교재",why:"Glycogen 분해 속도를 결정하는 조절 효소. 인산화(GP a)·AMP로 켜지고 ATP·G-6-P·glucose로 꺼진다."},
+gs:{t:["rl"],p:"Glycogen 합성",src:"교재",why:"Glycogen 합성 속도를 결정하는 조절 효소. 인산화(GS-D)로 꺼지고 insulin·PP1·G-6-P로 켜진다. GP와 reciprocal."},
+atgl:{t:["rl"],p:"Lipolysis",src:"교재",why:"TAG 분해의 첫 단계를 맡는 조절 효소. CGI-58 결합으로 활성화 (PKA → perilipin 인산화)."},
+cpt1:{t:["rl"],p:"β-Oxidation",src:"교재",why:"LCFA가 mitochondria로 들어가는 관문. Malonyl-CoA 억제(강의)로 FA 합성 중에는 β-oxidation이 멈춘다."},
+hmgcs_m:{t:["rl"],p:"Ketogenesis",src:"교재",why:"Ketone body 합성 속도를 정하는 mitochondrial 효소. 공복·T1D에서 발현·flux가 늘어난다."},
+acc:{t:["cm","rl"],p:"FA 합성",src:"강의",why:"강의: 'irreversible, committed step in fatty acid biosynthesis'. Citrate(+)·palmitoyl-CoA(−)·인산화(−)로 조절되는 FA 합성의 주 조절점."},
+hmgr:{t:["cm","rl"],p:"Cholesterol 합성",src:"강의",why:"강의: cholesterol 합성의 rate-limiting step이자 committed step. 인산화·분해 속도·mRNA 세 가지로 조절되고 statin의 표적."},
+cyp7a1:{t:["rl"],p:"Bile acid 합성",src:"교재",why:"Bile acid 합성 첫 단계이자 속도 결정 단계. Bile salt 형성은 cholesterol 분해의 주 경로."},
+desmolase:{t:["rl"],p:"Steroid hormone 합성",src:"교재",why:"모든 steroid hormone의 출발점 (cholesterol → pregnenolone, mitochondria). 속도 결정 단계."},
+kss:{t:["rl"],p:"Sphingolipid 합성",src:"교재",why:"Serine + palmitoyl-CoA 축합. Sphingolipid 합성의 첫 단계이자 속도 결정 단계 (PLP 의존)."},
+cps1:{t:["cm","rl"],p:"Urea cycle",src:"교재",why:"Urea cycle로 NH₄⁺를 들이는 첫 단계이자 속도 결정 단계. N-acetylglutamate가 필수 activator."},
+phgdh:{t:["cm"],p:"Serine 합성",src:"교재",why:"3-PG를 glycolysis에서 빼내 serine family로 보내는 첫 단계."},
+ak:{t:["cm"],p:"Asp family (Thr·Met·Lys)",src:"교재",why:"Aspartate를 Thr·Met·Lys 합성으로 보내는 첫 단계. 각 최종산물이 isozyme별로 feedback 억제."},
+dahps:{t:["cm"],p:"방향족 아미노산 (shikimate)",src:"교재",why:"PEP + E4P 축합으로 shikimate pathway에 들어가는 첫 단계. Phe·Tyr·Trp가 feedback 억제."},
+atppr:{t:["cm"],p:"Histidine 합성",src:"교재",why:"PRPP + ATP 축합으로 His 합성에 들어가는 첫 단계. His가 feedback 억제."}
+};
+Object.keys(KEYSTEP).forEach(id=>{if(E[id])E[id].key=KEYSTEP[id];});
+const KTAG={rl:["Rate-limiting","k-rl","전체 flux를 결정하는 가장 느린(조절받는) 단계. 경로의 주 조절 표적."],cm:["Committed","k-cm","되돌릴 수 없게 그 경로에만 들어가게 만드는 첫 비가역 단계. 산물이 그 경로 밖에서는 쓰이지 않는다."],irr:["비가역","k-irr","ΔG가 크게 음수인 비가역 조절점. 반대 방향 경로는 다른 효소로 우회한다."]};

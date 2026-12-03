@@ -25,7 +25,7 @@ function hubFor(nm){const n=norm(nm);return HUBS.find(hb=>hb.match.indexOf(n)>=0
 /* state */
 const ui=store.get("mpa.ui",{});
 const S={view:"map",pid:PBY[ui.pid]?ui.pid:"gng",sel:null,st:ui.st||"none",hide:false,rev:new Set(),hub:"acetylcoa",cmp:0,
-  q:{chs:new Set([22,23,24,25]),types:new Set(["rx","prod","loc","reg","state","concept"]),cur:null,done:false,pick:-1,recent:[],
+  q:{chs:new Set([22,23,24,25]),types:new Set(["rx","prod","loc","reg","key","state","concept"]),cur:null,done:false,pick:-1,recent:[],
      score:store.get("mpa.score",{c:0,t:0,streak:0,best:0}),wrong:store.get("mpa.wrong",[])}};
 function saveUI(){store.set("mpa.ui",{pid:S.pid,st:S.st});}
 
@@ -72,8 +72,9 @@ function rxBlock(p,si,ti,st){
     if(S.st!=="none"&&e.st&&e.st[S.st]){const d=DIR[e.st[S.st][0]];cls+=" st-"+d[0];arw=`<span class="arw">${d[1]}</span>`;}
     if(S.sel&&S.sel.t==="enz"&&S.sel.id===st.e)cls+=" sel";
     let label=h(e.ab||e.n);
+    if(e.key)cls+=" key "+keyClass(e);
     if(S.hide&&!S.rev.has(key)&&e.kind!=="tr"&&e.kind!=="spont"){cls+=" hidden-name";label="? ? ?";arw="";}
-    pill=`<button class="${cls}" data-enz="${h(st.e)}" data-k="${key}" title="${h(e.n)}">${label}${arw}</button>`;
+    pill=`<button class="${cls}" data-enz="${h(st.e)}" data-k="${key}" title="${h(e.n)}">${label}${arw}</button>${keyBadges(e)}`;
   }
   const kind=(!isMulti(st.e)&&E[st.e])?E[st.e].kind:"";
   const rc="rx"+(st.rev?" rev":"")+(kind==="tr"?" tr":"")+(st.inh?" inh":"");
@@ -82,6 +83,9 @@ function rxBlock(p,si,ti,st){
   if(st.o)cof+=`<div>→ ${h(st.o)}</div>`;
   return `<div class="${rc}"><div class="ln"></div><div class="rx-body">${pill}${cof?`<div class="cof">${cof}</div>`:""}${st.inh?`<div class="inhnote">⊣ 억제/차단</div>`:""}${st.note?`<div class="cof">${h(st.note)}</div>`:""}</div></div>`;
 }
+function keyClass(e){const t=e.key.t;return t.indexOf("rl")>=0?"k-rl":t.indexOf("cm")>=0?"k-cm":"k-irr";}
+function keyBadges(e){if(!e.key)return"";return `<span class="kbs" title="${h(e.key.p)}">${e.key.t.map(t=>`<span class="kb ${KTAG[t][1]}">${h(KTAG[t][0])}</span>`).join("")}</span>`;}
+function keyLegend(){return `<div class="legend klegend"><span><span class="kb k-rl">Rate-limiting</span> 전체 속도를 정하는 단계</span><span><span class="kb k-cm">Committed</span> 경로에 들어가는 첫 비가역 단계</span><span><span class="kb k-irr">비가역</span> 우회가 필요한 비가역 조절점</span></div>`;}
 function renderCanvas(){
   const p=PBY[S.pid];
   const d=S.st!=="none"&&p.pst?p.pst[S.st]:null;
@@ -91,7 +95,7 @@ function renderCanvas(){
    <ul class="keyfacts">${p.key.map(k=>`<li>${h(k)}</li>`).join("")}</ul>
    <div class="tools"><button class="toggle" id="hideBtn" aria-pressed="${S.hide}">${S.hide?"효소 이름 가림 · 클릭해 확인":"효소 이름 가리기 (자가 테스트)"}</button>
    ${S.hide?`<button class="toggle" id="revealAll">모두 보기</button>`:""}
-   <div class="legend">${["cyto","mito","mem","er","perox","sig"].map(l=>`<span><i class="l-${l}"></i>${h(LOC[l])}</span>`).join("")}<span>⇅ 가역(glycolysis 공유) · ┆ 수송 · ⊣ 억제</span></div></div></div><div class="segs">`;
+   <div class="legend">${["cyto","mito","mem","er","perox","sig"].map(l=>`<span><i class="l-${l}"></i>${h(LOC[l])}</span>`).join("")}<span>⇅ 가역(glycolysis 공유) · ┆ 수송 · ⊣ 억제</span></div></div>${keyLegend()}</div><div class="segs">`;
   p.segs.forEach((sg,si)=>{
     out+=`<section class="seg"><h4>${h(sg.lab)}<small>${h(LOC[sg.l]||"")}</small></h4><div class="chain">`;
     const locOf={};let last=null;
@@ -139,6 +143,7 @@ function renderDetail(){
     const kindLab={tr:"수송 / 이동",sig:"신호 · 조절 단백질",spont:"비효소적"}[e.kind]||"효소";
     el.innerHTML=`${backBtn()}<div class="eyebrow" style="color:var(--c${e.ch||22})">${h(CH[e.ch]||"")}</div><h3>${h(e.n)}</h3>
     <div class="meta"><span class="chip">${h(kindLab)}</span>${e.loc?`<span class="chip l-${e.loc}">${h(LOC[e.loc])}</span>`:""}${e.ab&&e.ab!==e.n?`<span class="chip">${h(e.ab)}</span>`:""}</div>
+    ${e.key?`<div class="dsec keybox ${keyClass(e)}"><h5>핵심 단계 · ${h(e.key.p)}</h5><div class="kbs">${e.key.t.map(t=>`<span class="kb ${KTAG[t][1]}">${h(KTAG[t][0])}</span>`).join("")}</div><div>${h(e.key.why)}</div><small>${e.key.t.map(t=>`${h(KTAG[t][0])}: ${h(KTAG[t][2])}`).join(" ")} · 근거: ${e.key.src==="강의"?"강의 슬라이드":"교재 일반지식 (강의에 명시되지 않음)"}</small></div>`:""}
     <div class="dsec"><h5>반응 (substrate → product)</h5><div class="rxbox">${h(e.rx)}</div></div>
     ${e.co?`<div class="dsec"><h5>보조인자 · 구성</h5><div>${h(e.co)}</div></div>`:""}
     ${e.mech?`<div class="dsec"><h5>작동 방식</h5><div>${h(e.mech)}</div></div>`:""}
@@ -216,7 +221,7 @@ function renderHub(){
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function uniqDistract(correct,pool,n){const seen=new Set([norm(correct)]);const out=[];shuffle(pool).forEach(x=>{const k=norm(x);if(out.length<n&&!seen.has(k)){seen.add(k);out.push(x);}});return out;}
-const QTYPES={rx:"반응 → 효소",prod:"효소 → 산물",loc:"위치",reg:"조절자",state:"상태 예측",concept:"개념"};
+const QTYPES={rx:"반응 → 효소",prod:"효소 → 산물",loc:"위치",reg:"조절자",key:"핵심 단계",state:"상태 예측",concept:"개념"};
 function stepPool(){const r=[];P.forEach(p=>{if(!S.q.chs.has(p.ch))return;p.segs.forEach(sg=>sg.steps.forEach(st=>{const e=E[st.e];if(!isMulti(st.e)&&e&&!e.kind)r.push({p:p,st:st,e:e});}));});return r;}
 function enzPool(f){return Object.keys(E).filter(id=>S.q.chs.has(E[id].ch)&&f(E[id]));}
 function makeQ(type){
@@ -247,6 +252,15 @@ function makeQ(type){
     const pool=[];Object.keys(E).forEach(k=>(E[k].reg||[]).forEach(x=>{if(/allosteric/.test(x[2])&&mine.indexOf(norm(x[1]))<0)pool.push(x[1]);}));
     const d=uniqDistract(r[1],pool,3);if(d.length<3)return null;const ch=shuffle([r[1]].concat(d));const u=(ENZUSE[id]||[])[0];
     return {type,ch:e.ch,key:"g"+id+r[1],text:`다음 중 <b>${h(e.ab||e.n)}</b>의 allosteric <b>${r[0]==="+"?"activator":"inhibitor"}</b>는?`,choices:ch,ans:ch.indexOf(r[1]),expl:`${e.ab||e.n} 조절: `+e.reg.map(x=>`${x[0]==="+"?"(+)":x[0]==="-"?"(−)":"(·)"} ${x[1]}`).join(", "),go:(u?u.pid:S.pid)+"|enz|"+id};
+  }
+  if(type==="key"){
+    const ids=enzPool(e=>e.key&&(e.key.t.indexOf("rl")>=0||e.key.t.indexOf("cm")>=0));if(!ids.length)return null;
+    const id=pick(ids),e=E[id],t=e.key.t.indexOf("rl")>=0&&(e.key.t.indexOf("cm")<0||Math.random()<.5)?"rl":"cm";
+    const nm=e.ab||e.n,u=(ENZUSE[id]||[])[0];
+    const pool=Object.keys(E).filter(k=>k!==id&&!E[k].kind&&!(E[k].key&&E[k].key.p===e.key.p&&E[k].key.t.indexOf(t)>=0)).map(k=>E[k].ab||E[k].n);
+    const same=pool.filter(n=>Object.keys(E).some(k=>(E[k].ab||E[k].n)===n&&E[k].ch===e.ch));
+    const d=uniqDistract(nm,same.length>=3?same:pool,3);const ch=shuffle([nm].concat(d));
+    return {type,ch:e.ch,key:"k"+id+t,text:`<b>${h(e.key.p)}</b>의 <b>${t==="rl"?"rate-limiting step":"committed step"}</b>을 촉매하는 효소는?`,choices:ch,ans:ch.indexOf(nm),expl:`${e.n}: ${e.key.why} (근거: ${e.key.src==="강의"?"강의 슬라이드":"교재 일반지식"})`,go:(u?u.pid:S.pid)+"|enz|"+id};
   }
   if(type==="state"){
     const cand=[];enzPool(e=>e.st).forEach(id=>Object.keys(E[id].st).forEach(s=>{const v=E[id].st[s][0];if(v==="+"||v==="-")cand.push([id,s]);}));

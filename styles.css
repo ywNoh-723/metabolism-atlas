@@ -298,3 +298,29 @@ nav.tabs svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stro
   nav.tabs button{font-size:10.5px}
 }
 @media (max-width:760px){.tab-long{display:none}}
+
+/* ---------- key steps (rate-limiting / committed / irreversible) ---------- */
+:root{--k-rl:#b0177a;--k-rl-bg:#fbe1f1;--k-cm:#9a5b00;--k-cm-bg:#fdecc8;--k-irr:#4b5a66;--k-irr-bg:#e3e9ee}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--k-rl:#f27cc6;--k-rl-bg:#45173a;--k-cm:#f2bd5c;--k-cm-bg:#3f2e0e;--k-irr:#b7c6d2;--k-irr-bg:#26323b}}
+:root[data-theme="dark"]{--k-rl:#f27cc6;--k-rl-bg:#45173a;--k-cm:#f2bd5c;--k-cm-bg:#3f2e0e;--k-irr:#b7c6d2;--k-irr-bg:#26323b}
+.kbs{display:inline-flex;flex-wrap:wrap;gap:4px}
+.kb{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.02em;line-height:1.5;padding:0 7px;border-radius:4px;white-space:nowrap}
+.kb.k-rl{background:var(--k-rl);color:var(--k-rl-bg)}
+.kb.k-cm{background:var(--k-cm);color:var(--k-cm-bg)}
+.kb.k-irr{background:var(--k-irr-bg);color:var(--k-irr);box-shadow:inset 0 0 0 1px var(--k-irr)}
+.enz.key{border-width:2.5px;padding-left:22px;position:relative}
+.enz.key::before{content:"◆";position:absolute;left:7px;top:50%;transform:translateY(-52%);font-size:10px}
+.enz.key.k-rl{border-color:var(--k-rl);color:var(--k-rl)} .enz.key.k-cm{border-color:var(--k-cm);color:var(--k-cm)} .enz.key.k-irr{border-color:var(--k-irr);color:var(--k-irr)}
+.enz.key.k-rl:hover{background:var(--k-rl);color:var(--k-rl-bg)} .enz.key.k-cm:hover{background:var(--k-cm);color:var(--k-cm-bg)} .enz.key.k-irr:hover{background:var(--k-irr);color:var(--k-irr-bg)}
+.enz.key.st-up,.enz.key.st-down,.enz.key.st-mix{border-style:double;border-width:4px}
+.klegend{gap:6px 14px}
+.keybox{border-radius:8px;padding:10px 12px;display:grid;gap:6px}
+.keybox h5{margin:0}
+.keybox.k-rl{background:var(--k-rl-bg)} .keybox.k-cm{background:var(--k-cm-bg)} .keybox.k-irr{background:var(--k-irr-bg)}
+.keybox small{color:var(--muted);font-size:11.5px}
+.ov-l.key rect{stroke-width:3}
+.ov-l.key.k-rl rect{stroke:var(--k-rl);fill:var(--k-rl-bg)} .ov-l.key.k-rl text{fill:var(--k-rl)}
+.ov-l.key.k-cm rect{stroke:var(--k-cm);fill:var(--k-cm-bg)} .ov-l.key.k-cm text{fill:var(--k-cm)}
+.ov-l.key.k-irr rect{stroke:var(--k-irr);fill:var(--k-irr-bg)} .ov-l.key.k-irr text{fill:var(--k-irr)}
+.ov-l.key text{font-weight:700}
+.ov-e.keye{stroke-width:3}

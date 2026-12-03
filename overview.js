@@ -150,13 +150,13 @@ function ovSvg() {
   });
   const tags = {};
   OV_E.forEach((e, i) => {
-    const g = ovEdgeGeom(e), o = e[5] || {}, st = ovEdgeState(e), tg = e[4] || "";
+    const g = ovEdgeGeom(e), o = e[5] || {}, st = ovEdgeState(e), ke = e[2] && E[e[2]] && E[e[2]].key, tg = (e[4] || "") + (ke ? " __key" : "");
     [e[0], e[1]].forEach(n => tags[n] = (tags[n] || "") + " " + tg);
-    edges += `<path d="${g.d}" class="ov-e${st ? " s-" + st : ""}" data-p="${tg}" data-ei="${i}" marker-end="url(#ovArr)"${o.rev ? ' marker-start="url(#ovArrS)"' : ""}/>`;
-    const lab = e[3] === null ? (e[2] ? (OV_SHORT[e[2]] || enzName(e[2])) : "") : e[3];
+    edges += `<path d="${g.d}" class="ov-e${st ? " s-" + st : ""}${ke ? " keye" : ""}" data-p="${tg}" data-ei="${i}" marker-end="url(#ovArr)"${o.rev ? ' marker-start="url(#ovArrS)"' : ""}/>`;
+    const lab0 = e[3] === null ? (e[2] ? (OV_SHORT[e[2]] || enzName(e[2])) : "") : e[3], lab = lab0 && ke ? "◆ " + lab0 : lab0;
     if (lab) {
       const w = ovTextW(lab, 11) + 12;
-      labels += `<g class="ov-l${e[2] ? " k" : ""}${st ? " s-" + st : ""}" data-p="${tg}" ${e[2] ? `data-enz="${h(e[2])}" role="button" tabindex="0"` : ""}><rect x="${(g.mx - w / 2).toFixed(1)}" y="${(g.my - 9).toFixed(1)}" width="${w.toFixed(1)}" height="18" rx="9"/><text x="${g.mx.toFixed(1)}" y="${(g.my + 4).toFixed(1)}">${h(lab)}${st ? (st === "up" ? " ↑" : st === "down" ? " ↓" : " ~") : ""}</text></g>`;
+      labels += `<g class="ov-l${e[2] ? " k" : ""}${ke ? " key " + keyClass(E[e[2]]) : ""}${st ? " s-" + st : ""}" data-p="${tg}" ${e[2] ? `data-enz="${h(e[2])}" role="button" tabindex="0"` : ""}><rect x="${(g.mx - w / 2).toFixed(1)}" y="${(g.my - 9).toFixed(1)}" width="${w.toFixed(1)}" height="18" rx="9"/><text x="${g.mx.toFixed(1)}" y="${(g.my + 4).toFixed(1)}">${h(lab)}${st ? (st === "up" ? " ↑" : st === "down" ? " ↓" : " ~") : ""}</text></g>`;
     }
   });
   Object.keys(OV_N).forEach(id => {
@@ -191,10 +191,10 @@ function renderOverview() {
   const el = $("#v-overview");
   const pids = Array.from(new Set(OV_E.map(e => (e[4] || "").split(" ")).flat().filter(Boolean)));
   el.innerHTML = `<div class="ov-bar">
-    <div class="ov-ctl"><label for="ovFocus" class="sr">강조할 경로</label><select id="ovFocus"><option value="">경로 강조: 전체</option>${[22, 23, 24, 25].map(c => `<optgroup label="${h(CH[c])}">${P.filter(p => p.ch === c && pids.indexOf(p.id) >= 0).map(p => `<option value="${p.id}">${h(p.short)}</option>`).join("")}</optgroup>`).join("")}</select>
+    <div class="ov-ctl"><label for="ovFocus" class="sr">강조할 경로</label><select id="ovFocus"><option value="">경로 강조: 전체</option><option value="__key">◆ 핵심 단계만 (rate-limiting · committed · 비가역)</option>${[22, 23, 24, 25].map(c => `<optgroup label="${h(CH[c])}">${P.filter(p => p.ch === c && pids.indexOf(p.id) >= 0).map(p => `<option value="${p.id}">${h(p.short)}</option>`).join("")}</optgroup>`).join("")}</select>
     <input id="ovSearch" type="search" placeholder="분자·효소 찾기 (예: HMG-CoA, CPT-1)" autocomplete="off"></div>
     <div class="ov-ctl"><button class="toggle" id="ovIn" aria-label="확대">＋</button><button class="toggle" id="ovOut" aria-label="축소">－</button><button class="toggle" id="ovFit">전체 보기</button></div>
-    <p class="ov-hint">드래그로 이동 · 휠/핀치로 확대 · 효소(알약)·분자(상자)를 누르면 카드, 구역 제목을 누르면 상세 도식으로 이동. 점선 상자는 다른 구역 분자의 참조입니다.</p></div>
+    <p class="ov-hint">드래그로 이동 · 휠/핀치로 확대 · 효소(알약)·분자(상자)를 누르면 카드, 구역 제목을 누르면 상세 도식으로 이동. 점선 상자는 다른 구역 분자의 참조입니다. ◆ 표시 효소는 핵심 단계입니다 (분홍 rate-limiting · 금색 committed · 회색 비가역).</p></div>
    <div class="ov-layout"><div class="ov-wrap" id="ovWrap">${ovSvg()}</div><aside class="detail" id="ovDetail" aria-live="polite"></aside></div>`;
   $("#ovFocus").value = ovState.focus;
   if (!ovState.built) { ovState.built = true; if (isPhone()) ovCenterOn(860, 640, 720); else ovFit(); } else ovApplyVB(); ovHighlight(); renderDetail(); ovBind();
