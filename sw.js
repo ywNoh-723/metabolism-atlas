@@ -1,5 +1,5 @@
 /* Offline support: app shell is precached; Google Fonts are cached on first use. Bump VERSION when files change. */
-const VERSION = "atlas-v7";
+const VERSION = "atlas-v8";
 const SHELL = ["./", "./index.html", "./styles.css", "./data.js", "./app.js", "./overview.js", "./drugs.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 

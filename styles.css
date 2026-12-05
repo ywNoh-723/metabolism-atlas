@@ -392,3 +392,8 @@ svg.cell{width:100%;max-width:400px;height:auto;display:block;margin:4px auto 0}
 .lsw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:baseline}
 .lsw.l-cyto{background:var(--lc-cyto)} .lsw.l-mito{background:var(--lc-mito)} .lsw.l-mem{background:var(--lc-mem)} .lsw.l-er{background:var(--lc-er)}
 .lsw.l-perox{background:var(--lc-perox)} .lsw.l-blood{background:var(--lc-blood)} .lsw.l-gut{background:var(--lc-gut)} .lsw.l-chloro{background:var(--lc-chloro)} .lsw.l-bact{background:var(--lc-bact)}
+/* feedback 억제 (overview) */
+.ov-inh{cursor:pointer}
+.ov-inh rect{fill:var(--down-bg);stroke:var(--down);stroke-width:1.2;stroke-dasharray:3 2}
+.ov-inh text{font-size:11px;font-weight:600;text-anchor:middle;fill:var(--down);font-family:var(--f-body)}
+.ov-inh:hover rect{stroke-width:2.2}
