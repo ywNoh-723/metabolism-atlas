@@ -361,3 +361,34 @@ nav.tabs svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stro
   .dbar input{width:100%}
   .dgrid{grid-template-columns:minmax(0,1fr)}
 }
+
+/* ---------- compartment (세포 내 위치) mode ---------- */
+:root{--lc-cyto:#a87708;--lc-mito:#c2412d;--lc-mem:#8a3fb0;--lc-er:#3c55c4;--lc-perox:#24895a;--lc-blood:#1f73b7;--lc-gut:#c45a12;--lc-chloro:#5f8a1c;--lc-bact:#8a6a4a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--lc-cyto:#e8b84a;--lc-mito:#ff8a75;--lc-mem:#d39af0;--lc-er:#93a8ff;--lc-perox:#6fd6a0;--lc-blood:#7cbcf0;--lc-gut:#f2a463;--lc-chloro:#b4dc6a;--lc-bact:#d2b393}}
+:root[data-theme="dark"]{--lc-cyto:#e8b84a;--lc-mito:#ff8a75;--lc-mem:#d39af0;--lc-er:#93a8ff;--lc-perox:#6fd6a0;--lc-blood:#7cbcf0;--lc-gut:#f2a463;--lc-chloro:#b4dc6a;--lc-bact:#d2b393}
+#ovSvg.locmode .ov-e{stroke-width:3;opacity:1}
+#ovSvg.locmode .ov-e.cross{stroke-dasharray:9 5}
+#ovSvg.locmode .ov-e.lc-cyto{stroke:var(--lc-cyto)} #ovSvg.locmode .ov-e.lc-mito{stroke:var(--lc-mito)} #ovSvg.locmode .ov-e.lc-mem{stroke:var(--lc-mem)}
+#ovSvg.locmode .ov-e.lc-er{stroke:var(--lc-er)} #ovSvg.locmode .ov-e.lc-perox{stroke:var(--lc-perox)} #ovSvg.locmode .ov-e.lc-blood{stroke:var(--lc-blood)}
+#ovSvg.locmode .ov-e.lc-gut{stroke:var(--lc-gut)} #ovSvg.locmode .ov-e.lc-chloro{stroke:var(--lc-chloro)} #ovSvg.locmode .ov-e.lc-bact{stroke:var(--lc-bact)}
+#ovSvg.locmode .ov-l rect{stroke-width:2}
+#ovSvg.locmode .ov-l.lc-cyto rect{stroke:var(--lc-cyto)} #ovSvg.locmode .ov-l.lc-mito rect{stroke:var(--lc-mito)} #ovSvg.locmode .ov-l.lc-mem rect{stroke:var(--lc-mem)}
+#ovSvg.locmode .ov-l.lc-er rect{stroke:var(--lc-er)} #ovSvg.locmode .ov-l.lc-perox rect{stroke:var(--lc-perox)} #ovSvg.locmode .ov-l.lc-blood rect{stroke:var(--lc-blood)}
+#ovSvg.locmode .ov-l.lc-gut rect{stroke:var(--lc-gut)} #ovSvg.locmode .ov-l.lc-chloro rect{stroke:var(--lc-chloro)} #ovSvg.locmode .ov-l.lc-bact rect{stroke:var(--lc-bact)}
+#ovSvg.locmode .ov-e.on{stroke-width:3.6}
+#ovSvg.locmode.focus .ov-e.on{stroke:revert-layer}
+#ovSvg.locmode .ov-reg rect{fill-opacity:.025}
+svg.cell{width:100%;max-width:400px;height:auto;display:block;margin:4px auto 0}
+.cell .cz{cursor:pointer}
+.cell .cz rect,.cell .cz ellipse,.cell .cz circle{stroke:color-mix(in srgb,var(--ink) 25%,transparent);stroke-width:1}
+.cell .cz:hover rect,.cell .cz:hover ellipse,.cell .cz:hover circle,.cell .cz:focus rect,.cell .cz:focus ellipse,.cell .cz:focus circle{stroke:var(--accent);stroke-width:2}
+.cell .cz.on rect,.cell .cz.on ellipse,.cell .cz.on circle{stroke:var(--accent);stroke-width:3}
+.cell .cz.on .erp{stroke:var(--accent)}
+.cell .pm{stroke:var(--ink)!important;stroke-width:2!important}
+.cell .nuc{fill:var(--surface2);stroke:var(--muted);stroke-width:1}
+.cell .erp{fill:none;stroke:var(--lc-er);stroke-width:6;stroke-linecap:round;opacity:.75}
+.cell .cris{fill:none;stroke:var(--lc-mem);stroke-width:2}
+.cell .czt{text-anchor:middle;fill:var(--ink);font-family:var(--f-body);font-weight:600;pointer-events:none}
+.lsw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:baseline}
+.lsw.l-cyto{background:var(--lc-cyto)} .lsw.l-mito{background:var(--lc-mito)} .lsw.l-mem{background:var(--lc-mem)} .lsw.l-er{background:var(--lc-er)}
+.lsw.l-perox{background:var(--lc-perox)} .lsw.l-blood{background:var(--lc-blood)} .lsw.l-gut{background:var(--lc-gut)} .lsw.l-chloro{background:var(--lc-chloro)} .lsw.l-bact{background:var(--lc-bact)}

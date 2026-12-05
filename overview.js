@@ -76,7 +76,7 @@ const OV_E = [
  ["f16","gap","aldolase",null,"gng recip",{rev:1}],["f16","dhap","aldolase","",""],["dhap","gap",null,"TPI","gng",{rev:1}],
  ["gap","bpg","gapdh",null,"gng",{rev:1}],["bpg","pg3","pgk",null,"gng",{rev:1}],["pg3","pg2","pgam",null,"gng",{rev:1}],
  ["pg2","pep","enolase",null,"gng",{rev:1}],["pep","pyr","pk",null,"recip"],["pyr","lac","ldh",null,"gng",{rev:1}],
- ["f16","f6p","fbpase1",null,"gng recip",{c:140}],["g6p","glc","g6pase",null,"gng glycdeg",{c:140}],
+ ["f16","f6p","fbpase1",null,"gng recip",{c:140}],["g6p","glc","g6pase",null,"gng glycdeg",{c:140,cross:1}],
  ["pyr","oaa","pc",null,"gng fas",{c:70}],["oaa","pep","pepck",null,"gng",{c:50}],["glc","sorb","ar",null,"ppp"],
  ["dhap","g3pl","g3pdh",null,"lipolysis cplx",{rev:1}],
  ["g6p","pgl","g6pd",null,"ppp"],["pgl","pgn","lactonase",null,"ppp"],["pgn","ru5p","pgd",null,"ppp"],
@@ -104,11 +104,11 @@ const OV_E = [
  ["g3pl","pa","gpat","GPAT · AGPAT","cplx",{lo:[34,30]}],["pa","dag","lipin",null,"cplx"],["dag","tagc","dgat",null,"cplx",{lo:[-18,12]}],
  ["dag","pc","cpt_pc","CDP-choline","cplx"],["dag","pe","ept","CDP-ethanolamine","cplx",{lo:[0,32]}],["pe","ps","pss","base exchange","cplx",{rev:1}],
  ["pa","cdpdag","cds",null,"cplx"],["cdpdag","pipg","pis",null,"cplx"],["serp","cer","kss","SPT (PLP) …","cplx",{lo:[-90,0]}],["cer","sphl","sms",null,"cplx",{lo:[0,24]}],
- ["accc","aacc","thiolase","","chol",{c:-30}],["aacc","hmgc","hmgcs_c",null,"chol"],["hmgc","mev","hmgr",null,"chol"],
+ ["accc","aacc","thiolase","","chol",{c:-30,loc:"cyto"}],["aacc","hmgc","hmgcs_c",null,"chol"],["hmgc","mev","hmgr",null,"chol"],
  ["mev","sq","sqs","IPP → FPP → squalene","chol"],["sq","chol","sqle","lanosterol → ~20 steps","chol"],["chol","ce","acat",null,"chol"],
  ["chol","bile","cyp7a1",null,"chol"],["chol","preg","desmolase",null,"chol",{lo:[-16,10]}],["preg","ster","hsd3b","→ progesterone →","chol"],
- ["n2","nh4","nase",null,"nfix"],["no3","no2","nr",null,"nfix"],["no2","nh4","nir",null,"nfix"],
- ["akgd","glu","gdh",null,"nh4"],["nh4","glu",null,"+ NH₄⁺","nh4"],["glu","gln","gs_n",null,"nh4"],["gln","glu","gogat",null,"nh4",{c:-45}],
+ ["n2","nh4","nase",null,"nfix"],["no3","no2","nr",null,"nfix"],["no2","nh4","nir",null,"nfix",{cross:0}],
+ ["akgd","glu","gdh",null,"nh4"],["nh4","glu",null,"+ NH₄⁺","nh4"],["glu","gln","gs_n",null,"nh4"],["gln","glu","gogat",null,"nh4",{c:-45,cross:0}],
  ["nhco","cp","cps1",null,"urea nh4"],["cp","cit2","otc",null,"urea"],["orn","cit2","otc","","urea"],["cit2","asa","ass",null,"urea"],
  ["asp","asa","ass","","urea"],["asa","arg","asl",null,"urea"],["asa","fumd","asl","","urea"],["arg","orn","arg1",null,"urea"],["arg","urea","arg1","","urea"],
  ["p_akg","a_akg","gdh","GDH · transamination","aasyn aacat",{rev:1}],["p_oaa","a_oaa","ast","AST (PLP)","aasyn aacat",{rev:1}],
@@ -141,6 +141,50 @@ function ovEdgeGeom(e) {
   if (o.ring) { const ux = mx - 1240, uy = my - 1215, ul = Math.hypot(ux, uy) || 1; rx = ux / ul * 34; ry = uy / ul * 34; }
   return { d: d, mx: mx + rx + (o.lo ? o.lo[0] : 0), my: my + ry + (o.lo ? o.lo[1] : 0) + (o.ring ? 0 : lift) };
 }
+/* ---------- compartments ---------- */
+const OV_LOCS = [["cyto","Cytosol"],["mito","Mitochondrial matrix"],["mem","Mitochondrial membrane"],["er","ER"],["perox","Peroxisome"],["blood","혈액 · 세포 밖"],["gut","장관 (lumen)"],["chloro","Chloroplast (식물)"],["bact","N-fixing bacteria"]];
+const OV_ZONE = { cyto: "cyto", er: "cyto", mito: "mito", mem: "mito", perox: "perox", blood: "blood", gut: "gut", chloro: "chloro", bact: "bact" };
+/* where a reaction happens: explicit override > enzyme location > shared node location > product location */
+function ovEdgeLoc(e) {
+  const o = e[5] || {}; if (o.loc) return o.loc;
+  const en = e[2] && E[e[2]]; if (en && en.loc && OV_ZONE[en.loc]) return en.loc;
+  const a = OV_N[e[0]][3], b = OV_N[e[1]][3]; return a === b ? a : b;
+}
+/* crosses a membrane boundary (transport or shuttle included in the arrow) */
+function ovCross(e) { const o = e[5] || {}; if (o.cross !== undefined) return !!o.cross; return OV_ZONE[OV_N[e[0]][3]] !== OV_ZONE[OV_N[e[1]][3]]; }
+const locTag = l => " @" + l + (l === "mem" ? " @mito" : "");
+function ovLocCounts() { const c = {}; OV_E.forEach(e => { if (!e[2] && !e[3]) return; const l = ovEdgeLoc(e); c[l] = (c[l] || 0) + 1; if (l === "mem") c.mito = (c.mito || 0) + 1; }); return c; }
+function ovCellPanel() {
+  const c = ovLocCounts(), f = ovState.focus, cur = f && f.charAt(0) === "@" ? f.slice(1) : "";
+  const area = (l, inner) => `<g class="cz${cur === l ? " on" : ""}" data-loc="${l}" role="button" tabindex="0" aria-label="${h((OV_LOCS.find(x => x[0] === l) || [l, l])[1])}">${inner}</g>`;
+  const t = (x, y, s, l, size) => `<text x="${x}" y="${y}" class="czt" style="font-size:${size || 12}px">${h(s)}${l && c[l] ? ` (${c[l]})` : ""}</text>`;
+  const svg = `<svg class="cell" viewBox="0 0 340 300" role="img" aria-label="세포 내 위치 도식">
+    ${area("blood", `<rect x="4" y="4" width="332" height="30" rx="8" style="fill:var(--l-blood)"/>${t(170, 24, "혈액 · 세포 밖", "blood")}`)}
+    ${area("cyto", `<rect x="10" y="42" width="320" height="168" rx="38" class="pm" style="fill:var(--l-cyto)"/>${t(64, 196, "Cytosol", "cyto")}`)}
+    <circle cx="76" cy="112" r="26" class="nuc"/><text x="76" y="116" class="czt" style="font-size:11px">핵</text>
+    ${area("er", `<path d="M40 82 Q76 56 112 82 M34 96 Q76 62 118 96 M34 130 Q76 162 118 130 M40 144 Q76 168 112 144" class="erp"/>${t(132, 160, "ER", "er", 11.5)}`)}
+    ${area("perox", `<circle cx="138" cy="70" r="16" style="fill:var(--l-perox)" class="org"/>${t(138, 102, "Peroxisome", "perox", 10.5)}`)}
+    ${area("mem", `<ellipse cx="254" cy="132" rx="70" ry="42" style="fill:var(--l-mem)" class="org"/>`)}
+    ${area("mito", `<ellipse cx="254" cy="132" rx="58" ry="31" style="fill:var(--l-mito)" class="org"/><path d="M214 128 q8 -16 16 0 t16 0 t16 0 t16 0 t16 0" class="cris"/>${t(254, 155, "Matrix", "mito", 11)}`)}
+    ${t(254, 84, "Mito membrane", "mem", 10.5)}
+    ${area("gut", `<rect x="4" y="218" width="332" height="28" rx="8" style="fill:var(--l-gut)"/>${t(170, 237, "장관 lumen (소화·흡수)", "gut")}`)}
+    ${area("chloro", `<rect x="4" y="254" width="162" height="40" rx="8" style="fill:var(--l-chloro)"/>${t(85, 278, "Chloroplast (식물)", "chloro", 11)}`)}
+    ${area("bact", `<rect x="174" y="254" width="162" height="40" rx="8" style="fill:var(--l-bact)"/>${t(255, 278, "N₂-fixing bacteria", "bact", 11)}`)}
+  </svg>`;
+  let list = "";
+  if (cur) {
+    const seen = new Set(), items = [];
+    OV_E.forEach(e => { if (!e[2] && !e[3]) return; const l = ovEdgeLoc(e); if (!(l === cur || (cur === "mito" && l === "mem"))) return;
+      const k = e[2] || e[3]; if (seen.has(k)) return; seen.add(k); items.push(e); });
+    list = `<div class="dsec"><h5>${cur === "mito" ? "Mitochondria (matrix + membrane)" : h(OV_LOCS.find(x => x[0] === cur)[1])}에서 일어나는 반응 (${items.length})</h5><div class="linklist">${items.map(e => e[2] ? `<button class="linkbtn" data-enz="${h(e[2])}"><span class="lsw l-${ovEdgeLoc(e)}"></span>${h(OV_SHORT[e[2]] || enzName(e[2]))}${ovCross(e) ? " ┆" : ""}</button>` : `<span class="chip">${h(e[3])}</span>`).join("")}</div></div>`;
+  }
+  return `${backBtn()}<div class="eyebrow" style="color:var(--accent)">세포 내 위치</div><h3>반응은 어디서 일어나나</h3>
+   <p class="sub">지도의 화살표가 반응이 일어나는 compartment 색으로 칠해집니다. 아래 그림에서 구역을 누르면 그곳의 반응만 남기고 목록을 보여 줍니다. 괄호 안 숫자는 지도에 그린 반응 수입니다.</p>
+   ${svg}
+   <div class="linklist" style="margin-top:8px">${cur ? `<button class="linkbtn" data-loc="">위치 필터 해제</button>` : ""}<button class="linkbtn" id="ovLocOff">위치 색칠 끄기</button></div>
+   ${list}
+   <div class="dsec"><h5>읽는 법</h5><p class="empty-hint">점선 화살표는 막을 건너는 반응입니다 (수송체나 shuttle 포함 — 예: PDH 전 pyruvate 유입, citrate shuttle, malate shuttle, G6Pase의 ER 유입, urea cycle의 ornithine·citrulline). Membrane 반응(CPT-1, acyl-CoA synthetase)은 mitochondria 필터에 함께 나옵니다. ER 막 효소는 대부분 cytosol 쪽 면에서 작동하므로 cytosol과 같은 구역으로 봅니다.</p></div>`;
+}
 function ovEdgeState(e) { const en = e[2] && E[e[2]]; if (S.st === "none" || !en || !en.st || !en.st[S.st]) return ""; return DIR[en.st[S.st][0]][0]; }
 function ovSvg() {
   let reg = "", edges = "", labels = "", nodes = "";
@@ -150,18 +194,18 @@ function ovSvg() {
   });
   const tags = {};
   OV_E.forEach((e, i) => {
-    const g = ovEdgeGeom(e), o = e[5] || {}, st = ovEdgeState(e), ke = e[2] && E[e[2]] && E[e[2]].key, tg = (e[4] || "") + (ke ? " __key" : "") + (e[2] && DRUG_BY_ENZ[e[2]] ? " __drug" : "");
-    [e[0], e[1]].forEach(n => tags[n] = (tags[n] || "") + " " + tg);
-    edges += `<path d="${g.d}" class="ov-e${st ? " s-" + st : ""}${ke ? " keye" : ""}" data-p="${tg}" data-ei="${i}" marker-end="url(#ovArr)"${o.rev ? ' marker-start="url(#ovArrS)"' : ""}/>`;
+    const g = ovEdgeGeom(e), o = e[5] || {}, st = ovEdgeState(e), ke = e[2] && E[e[2]] && E[e[2]].key, lc = ovEdgeLoc(e), cr = ovCross(e), tg0 = (e[4] || "") + (ke ? " __key" : "") + (e[2] && DRUG_BY_ENZ[e[2]] ? " __drug" : ""), tg = tg0 + locTag(lc);
+    [e[0], e[1]].forEach(n => tags[n] = (tags[n] || "") + " " + tg0);
+    edges += `<path d="${g.d}" class="ov-e${st ? " s-" + st : ""}${ke ? " keye" : ""} lc-${lc}${cr ? " cross" : ""}" data-p="${tg}" data-ei="${i}" marker-end="url(#ovArr)"${o.rev ? ' marker-start="url(#ovArrS)"' : ""}/>`;
     const lab0 = e[3] === null ? (e[2] ? (OV_SHORT[e[2]] || enzName(e[2])) : "") : e[3], lab = lab0 && ke ? "◆ " + lab0 : lab0;
     if (lab) {
       const w = ovTextW(lab, 11) + 12;
-      labels += `<g class="ov-l${e[2] ? " k" : ""}${ke ? " key " + keyClass(E[e[2]]) : ""}${st ? " s-" + st : ""}" data-p="${tg}" ${e[2] ? `data-enz="${h(e[2])}" role="button" tabindex="0"` : ""}><rect x="${(g.mx - w / 2).toFixed(1)}" y="${(g.my - 9).toFixed(1)}" width="${w.toFixed(1)}" height="18" rx="9"/><text x="${g.mx.toFixed(1)}" y="${(g.my + 4).toFixed(1)}">${h(lab)}${st ? (st === "up" ? " ↑" : st === "down" ? " ↓" : " ~") : ""}</text></g>`;
+      labels += `<g class="ov-l lc-${lc}${e[2] ? " k" : ""}${ke ? " key " + keyClass(E[e[2]]) : ""}${st ? " s-" + st : ""}" data-p="${tg}" ${e[2] ? `data-enz="${h(e[2])}" role="button" tabindex="0"` : ""}><rect x="${(g.mx - w / 2).toFixed(1)}" y="${(g.my - 9).toFixed(1)}" width="${w.toFixed(1)}" height="18" rx="9"/><text x="${g.mx.toFixed(1)}" y="${(g.my + 4).toFixed(1)}">${h(lab)}${st ? (st === "up" ? " ↑" : st === "down" ? " ↓" : " ~") : ""}</text></g>`;
     }
   });
   Object.keys(OV_N).forEach(id => {
     const n = OV_N[id], b = ovBox(id), o = n[4] || {};
-    nodes += `<g class="ov-n${o.d ? " dup" : ""}" data-p="${tags[id] || ""}" data-mol="${h(o.m || n[0])}" data-nid="${id}" role="button" tabindex="0"><rect x="${(b.x - b.w / 2).toFixed(1)}" y="${b.y - 14}" width="${b.w.toFixed(1)}" height="28" rx="6" class="l-${n[3]}" style="fill:var(--l-${n[3]})"/><text x="${b.x}" y="${b.y + 4.5}">${h(n[0])}</text></g>`;
+    nodes += `<g class="ov-n${o.d ? " dup" : ""}" data-p="${(tags[id] || "") + locTag(n[3])}" data-mol="${h(o.m || n[0])}" data-nid="${id}" role="button" tabindex="0"><rect x="${(b.x - b.w / 2).toFixed(1)}" y="${b.y - 14}" width="${b.w.toFixed(1)}" height="28" rx="6" class="l-${n[3]}" style="fill:var(--l-${n[3]})"/><text x="${b.x}" y="${b.y + 4.5}">${h(n[0])}</text></g>`;
   });
   return `<svg id="ovSvg" viewBox="0 0 ${OV_W} ${OV_H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="전체 대사 지도">
    <defs><marker id="ovArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
@@ -180,9 +224,19 @@ function ovRatio() { const w = $("#ovWrap"); return w && w.clientWidth ? w.clien
 function ovFit() { const r = ovRatio(); let w = OV_W, h = OV_W * r; if (h < OV_H) { h = OV_H; w = OV_H / r; } ovState.vb = { x: (OV_W - w) / 2, y: (OV_H - h) / 2, w: w, h: h }; ovApplyVB(); }
 function ovCenterOn(x, y, w) { const v = ovState.vb, r = ovRatio(); v.w = w; v.h = w * r; v.x = x - w / 2; v.y = y - v.h / 2; ovApplyVB(); }
 function ovPt(ev) { const s = $("#ovSvg"), p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(s.getScreenCTM().inverse()); return [p.x, p.y]; }
+function ovSetLoc(on) {
+  ovState.locmode = on; const s = $("#ovSvg"); if (s) s.classList.toggle("locmode", on);
+  const b = $("#ovLoc"); if (b) b.setAttribute("aria-pressed", on);
+  if (on) S.sel = { t: "cell" }; else { if (S.sel && S.sel.t === "cell") S.sel = null; if (ovState.focus.charAt(0) === "@") { ovState.focus = ""; const f = $("#ovFocus"); if (f) f.value = ""; } }
+  ovHighlight(); renderDetail(); syncSheet();
+}
+function ovSetFocusLoc(l) {
+  ovState.focus = l ? "@" + l : ""; const f = $("#ovFocus"); if (f) f.value = ovState.focus;
+  if (!ovState.locmode) { ovSetLoc(true); return; } S.sel = { t: "cell" }; ovHighlight(); renderDetail(); syncSheet();
+}
 function ovHighlight() {
   const s = $("#ovSvg"); if (!s) return; const f = ovState.focus;
-  s.classList.toggle("focus", !!f);
+  s.classList.toggle("focus", !!f); s.classList.toggle("locmode", !!ovState.locmode);
   s.querySelectorAll("[data-p]").forEach(el => el.classList.toggle("on", !!f && (" " + el.dataset.p + " ").indexOf(" " + f + " ") >= 0));
   s.querySelectorAll(".ov-n").forEach(el => el.classList.toggle("sel", !!S.sel && S.sel.t === "mol" && splitMol(el.dataset.mol).indexOf(S.sel.id) >= 0));
   s.querySelectorAll(".ov-l.k").forEach(el => el.classList.toggle("sel", !!S.sel && S.sel.t === "enz" && el.dataset.enz === S.sel.id));
@@ -191,9 +245,9 @@ function renderOverview() {
   const el = $("#v-overview");
   const pids = Array.from(new Set(OV_E.map(e => (e[4] || "").split(" ")).flat().filter(Boolean)));
   el.innerHTML = `<div class="ov-bar">
-    <div class="ov-ctl"><label for="ovFocus" class="sr">강조할 경로</label><select id="ovFocus"><option value="">경로 강조: 전체</option><option value="__key">◆ 핵심 단계만 (rate-limiting · committed · 비가역)</option><option value="__drug">약물 · 질환 관련 효소만</option>${[22, 23, 24, 25].map(c => `<optgroup label="${h(CH[c])}">${P.filter(p => p.ch === c && pids.indexOf(p.id) >= 0).map(p => `<option value="${p.id}">${h(p.short)}</option>`).join("")}</optgroup>`).join("")}</select>
+    <div class="ov-ctl"><label for="ovFocus" class="sr">강조할 경로</label><select id="ovFocus"><option value="">경로 강조: 전체</option><option value="__key">◆ 핵심 단계만 (rate-limiting · committed · 비가역)</option><option value="__drug">약물 · 질환 관련 효소만</option><optgroup label="세포 내 위치">${OV_LOCS.map(l => `<option value="@${l[0]}">${h(l[1])}</option>`).join("")}</optgroup>${[22, 23, 24, 25].map(c => `<optgroup label="${h(CH[c])}">${P.filter(p => p.ch === c && pids.indexOf(p.id) >= 0).map(p => `<option value="${p.id}">${h(p.short)}</option>`).join("")}</optgroup>`).join("")}</select>
     <input id="ovSearch" type="search" placeholder="분자·효소 찾기 (예: HMG-CoA, CPT-1)" autocomplete="off"></div>
-    <div class="ov-ctl"><button class="toggle" id="ovIn" aria-label="확대">＋</button><button class="toggle" id="ovOut" aria-label="축소">－</button><button class="toggle" id="ovFit">전체 보기</button></div>
+    <div class="ov-ctl"><button class="toggle" id="ovLoc" aria-pressed="${!!ovState.locmode}">세포 내 위치</button><button class="toggle" id="ovIn" aria-label="확대">＋</button><button class="toggle" id="ovOut" aria-label="축소">－</button><button class="toggle" id="ovFit">전체 보기</button></div>
     <p class="ov-hint">드래그로 이동 · 휠/핀치로 확대 · 효소(알약)·분자(상자)를 누르면 카드, 구역 제목을 누르면 상세 도식으로 이동. 점선 상자는 다른 구역 분자의 참조입니다. ◆ 표시 효소는 핵심 단계입니다 (분홍 rate-limiting · 금색 committed · 회색 비가역).</p></div>
    <div class="ov-layout"><div class="ov-wrap" id="ovWrap">${ovSvg()}</div><aside class="detail" id="ovDetail" aria-live="polite"></aside></div>`;
   $("#ovFocus").value = ovState.focus;
@@ -214,7 +268,7 @@ function ovBind() {
   });
   const end = ev => { ptrs.delete(ev.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) { ovState.dragged = moved; start = null; } };
   svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
-  $("#ovFocus").addEventListener("change", ev => { ovState.focus = ev.target.value; ovHighlight(); });
+  $("#ovFocus").addEventListener("change", ev => { const v = ev.target.value; if (v.charAt(0) === "@") { ovSetFocusLoc(v.slice(1)); return; } ovState.focus = v; ovHighlight(); if (S.sel && S.sel.t === "cell") renderDetail(); });
   $("#ovSearch").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); ovFind(ev.target.value); } });
   $("#ovSearch").addEventListener("change", ev => ovFind(ev.target.value));
 }
@@ -229,3 +283,11 @@ function ovFind(q) {
   }
   ovHighlight(); renderDetail(); syncSheet();
 }
+
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("#ovLoc,#ovLocOff,[data-loc]"); if (!t) return;
+  if (t.id === "ovLoc") { ovSetLoc(!ovState.locmode); return; }
+  if (t.id === "ovLocOff") { ovSetLoc(false); return; }
+  ovSetFocusLoc(t.dataset.loc);
+});
+document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".cz[data-loc]")) { ev.preventDefault(); ovSetFocusLoc(ev.target.dataset.loc); } });
