@@ -378,7 +378,13 @@ document.addEventListener("DOMContentLoaded",()=>{const v=location.hash.slice(1)
 
 /* ===== 오답 노트 내보내기 (txt · docx) ===== */
 function wrongItems(){return S.q.wrong.map((w,n)=>({n:n+1,q:w.q,ch:w.ch||[],my:w.my||"(기록 없음)",a:w.a,x:w.x||"",meta:[w.c?CH[w.c]:"",w.t?QTYPES[w.t]:"",w.d||""].filter(Boolean).join(" · ")}));}
-function saveBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+async function saveBlob(blob,name){
+  /* claude.ai 페이지 안에서는 플랫폼 저장 기능을, 일반 웹·앱에서는 브라우저 다운로드를 쓴다 */
+  if(window.claude&&typeof window.claude.use==="function"){
+    const dl=await window.claude.use("downloads").catch(()=>null);
+    if(dl){try{await dl.save({filename:name,data:blob});}catch(e){if(e&&e.code!=="declined")alert("이 화면에서는 파일을 저장할 수 없습니다. 웹 앱(GitHub Pages)에서 저장해 주세요.");}return;}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
 function exportWrong(kind){
   const items=wrongItems();if(!items.length)return;const d=new Date(),stamp=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
   const title="대사 경로 아틀라스 · 오답 노트",sub=`${stamp.slice(0,4)}-${stamp.slice(4,6)}-${stamp.slice(6)} 저장 · ${items.length}문제`;
