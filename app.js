@@ -295,7 +295,9 @@ function nextQ(){
 function answer(i){
   const q=S.q.cur;if(!q||S.q.done)return;S.q.done=true;S.q.pick=i;const sc=S.q.score;sc.t++;
   if(i===q.ans){sc.c++;sc.streak++;sc.best=Math.max(sc.best,sc.streak);}
-  else{sc.streak=0;S.q.wrong.unshift({q:q.text.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim(),a:q.choices[q.ans],go:q.go});S.q.wrong=S.q.wrong.slice(0,40);store.set("mpa.wrong",S.q.wrong);}
+  else{sc.streak=0;const d=new Date();S.q.wrong.unshift({q:q.text.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim(),a:q.choices[q.ans],go:q.go,
+    ch:q.choices,my:i>=0?q.choices[i]:"모름",x:q.expl||"",c:q.ch,t:q.type,d:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`});
+    S.q.wrong=S.q.wrong.slice(0,300);store.set("mpa.wrong",S.q.wrong);}
   store.set("mpa.score",sc);renderQuiz();
 }
 function renderQuiz(){
@@ -303,8 +305,8 @@ function renderQuiz(){
   let card;
   if(!q)card=`<div class="qcard"><p class="qtext">선택한 범위에서 만들 수 있는 문제가 없습니다. 챕터나 유형을 더 선택하세요.</p></div>`;
   else card=`<div class="qcard"><div class="qmeta"><span class="chip" style="color:var(--c${q.ch})">${h(CH[q.ch])}</span><span class="chip">${h(QTYPES[q.type])}</span></div>
-   <p class="qtext">${q.text}</p><div class="choices">${q.choices.map((c,i)=>{let cl="choice";if(S.q.done){if(i===q.ans)cl+=" right";else if(i===S.q.pick)cl+=" wrong";}return `<button class="${cl}" data-ans="${i}" ${S.q.done?"disabled":""}><span class="k">${"ABCD"[i]}</span><span>${h(c)}</span></button>`;}).join("")}</div>
-   ${S.q.done?`<div class="feedback"><b>${S.q.pick===q.ans?"정답":"오답"}</b> — ${h(q.expl)}</div>`:""}
+   <p class="qtext">${q.text}</p><div class="choices">${q.choices.map((c,i)=>{let cl="choice";if(S.q.done){if(i===q.ans)cl+=" right";else if(i===S.q.pick)cl+=" wrong";}return `<button class="${cl}" data-ans="${i}" ${S.q.done?"disabled":""}><span class="k">${"ABCD"[i]}</span><span>${h(c)}</span></button>`;}).join("")}<button class="choice idk${S.q.done&&S.q.pick===-2?" wrong":""}" data-ans="-2" ${S.q.done?"disabled":""}><span class="k">?</span><span>모름 <small>(찍지 않고 오답 노트에 넣기)</small></span></button></div>
+   ${S.q.done?`<div class="feedback"><b>${S.q.pick===q.ans?"정답":S.q.pick===-2?"모름 → 정답: "+h(q.choices[q.ans]):"오답"}</b> — ${h(q.expl)}</div>`:""}
    <div class="qactions">${S.q.done?`<button class="btn" id="nextQ">다음 문제</button>`:`<button class="btn ghost" id="nextQ">건너뛰기</button>`}${S.q.done&&q.go?`<button class="btn ghost" data-go="${h(q.go)}">도식에서 보기</button>`:""}</div></div>`;
   $("#v-quiz").innerHTML=`<div class="pw-head"><div class="eyebrow" style="color:var(--accent)">퀴즈</div><h2>대사 경로 자가 테스트</h2><p class="sum">문제는 도식 데이터에서 자동으로 만들어지는 유형(반응·산물·위치·조절자·상태)과 강의 핵심 개념 문제로 섞여 나옵니다. 틀린 문제는 오답 노트에 쌓입니다.</p></div>
   <div class="quiz-layout"><div style="display:grid;gap:14px;min-width:0">
@@ -313,7 +315,7 @@ function renderQuiz(){
    ${card}</div>
    <aside style="display:grid;gap:14px"><div class="panel"><h3>점수</h3><div class="score"><div><b>${sc.c}/${sc.t}</b><span>정답</span></div><div><b>${sc.streak}</b><span>연속</span></div><div><b>${sc.best}</b><span>최고 연속</span></div></div>
    <div class="qactions"><button class="btn ghost" id="resetScore">점수 초기화</button></div></div>
-   <div class="panel"><h3>오답 노트 (${S.q.wrong.length})</h3>${S.q.wrong.length?`<ol class="wronglist">${S.q.wrong.map(w=>`<li>${h(w.q)}<br><b>→ ${h(w.a)}</b> ${w.go?`<button class="linkbtn" data-go="${h(w.go)}">도식</button>`:""}</li>`).join("")}</ol><div class="qactions"><button class="btn ghost" id="clearWrong">비우기</button></div>`:`<p class="empty-hint">아직 틀린 문제가 없습니다.</p>`}</div></aside></div>`;
+   <div class="panel"><h3>오답 노트 (${S.q.wrong.length})</h3>${S.q.wrong.length?`<ol class="wronglist">${S.q.wrong.map(w=>`<li>${h(w.q)}<br>${w.my?`<span class="wmy">내 답: ${h(w.my)}</span> `:""}<b>→ ${h(w.a)}</b> ${w.go?`<button class="linkbtn" data-go="${h(w.go)}">도식</button>`:""}</li>`).join("")}</ol><div class="qactions"><button class="btn ghost" id="dlWrongTxt">TXT 저장</button><button class="btn ghost" id="dlWrongDocx">Word(docx) 저장</button><button class="btn ghost" id="clearWrong">비우기</button></div>`:`<p class="empty-hint">아직 틀린 문제가 없습니다.</p>`}</div></aside></div>`;
 }
 
 /* ---------- routing & events ---------- */
@@ -361,6 +363,8 @@ document.addEventListener("click",ev=>{
   if(t.dataset.hub){S.hub=t.dataset.hub;if(S.view!=="hub")setView("hub");else renderHub();return;}
   if(t.dataset.cmp){S.cmp=+t.dataset.cmp;renderHub();return;}
   if(t.dataset.ans){answer(+t.dataset.ans);return;}
+  if(t.id==="dlWrongTxt"){exportWrong("txt");return;}
+  if(t.id==="dlWrongDocx"){exportWrong("docx");return;}
   if(t.id==="nextQ"){nextQ();return;}
   if(t.dataset.qch){const c=+t.dataset.qch;if(S.q.chs.has(c)){if(S.q.chs.size>1)S.q.chs.delete(c);}else S.q.chs.add(c);nextQ();return;}
   if(t.dataset.qt){const k=t.dataset.qt;if(S.q.types.has(k)){if(S.q.types.size>1)S.q.types.delete(k);}else S.q.types.add(k);nextQ();return;}
@@ -371,3 +375,49 @@ document.addEventListener("change",ev=>{if(ev.target.id==="pwSel"){S.pid=ev.targ
 window.addEventListener("resize",()=>{syncSheet();});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&document.body.classList.contains("sheet-open")){closeSheet();return;}if((ev.key==="Enter"||ev.key===" ")&&ev.target.matches("svg [role=button]")){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));}});
 document.addEventListener("DOMContentLoaded",()=>{const v=location.hash.slice(1);if(VIEWS.indexOf(v)>=0)S.view=v;render();});
+
+/* ===== 오답 노트 내보내기 (txt · docx) ===== */
+function wrongItems(){return S.q.wrong.map((w,n)=>({n:n+1,q:w.q,ch:w.ch||[],my:w.my||"(기록 없음)",a:w.a,x:w.x||"",meta:[w.c?CH[w.c]:"",w.t?QTYPES[w.t]:"",w.d||""].filter(Boolean).join(" · ")}));}
+function saveBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+function exportWrong(kind){
+  const items=wrongItems();if(!items.length)return;const d=new Date(),stamp=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
+  const title="대사 경로 아틀라스 · 오답 노트",sub=`${stamp.slice(0,4)}-${stamp.slice(4,6)}-${stamp.slice(6)} 저장 · ${items.length}문제`;
+  if(kind==="txt"){
+    const L=[title,sub,""];items.forEach(it=>{L.push(`[${it.n}] ${it.q}`);if(it.meta)L.push(`    (${it.meta})`);it.ch.forEach((c,i)=>L.push(`    ${"ABCD"[i]}. ${c}`));L.push(`    내 답: ${it.my}`,`    정답: ${it.a}`);if(it.x)L.push(`    해설: ${it.x}`);L.push("");});
+    saveBlob(new Blob(["\ufeff"+L.join("\r\n")],{type:"text/plain;charset=utf-8"}),`오답노트_${stamp}.txt`);return;}
+  saveBlob(makeDocx(title,sub,items),`오답노트_${stamp}.docx`);
+}
+function makeDocx(title,sub,items){
+  const x=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const run=(t,o)=>`<w:r><w:rPr><w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="Malgun Gothic"/>${o&&o.b?"<w:b/>":""}${o&&o.c?`<w:color w:val="${o.c}"/>`:""}<w:sz w:val="${o&&o.s||21}"/></w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
+  const para=(runs,o)=>`<w:p><w:pPr>${o&&o.ind?`<w:ind w:left="${o.ind}"/>`:""}<w:spacing w:after="${o&&o.after!=null?o.after:60}"/></w:pPr>${runs}</w:p>`;
+  let body=para(run(title,{b:1,s:32}),{after:80})+para(run(sub,{c:"666666"}),{after:240});
+  items.forEach(it=>{
+    body+=para(run(`${it.n}. `,{b:1})+run(it.q,{b:1}),{after:40});
+    if(it.meta)body+=para(run(it.meta,{c:"888888",s:18}),{ind:360,after:40});
+    it.ch.forEach((c,i)=>{body+=para(run(`${"ABCD"[i]}. ${c}`,c===it.a?{b:1,c:"1B7A46"}:null),{ind:360,after:20});});
+    body+=para(run("내 답: ",{b:1})+run(it.my,{c:"B23D2A"}),{ind:360,after:20})+para(run("정답: ",{b:1})+run(it.a,{c:"1B7A46"}),{ind:360,after:20});
+    if(it.x)body+=para(run("해설: ",{b:1})+run(it.x),{ind:360,after:20});
+    body+=para("",{after:160});
+  });
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const files=[["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`],
+    ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`],
+    ["word/document.xml",doc]];
+  return new Blob([zipStore(files)],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+/* 압축 없는(stored) zip: docx 컨테이너용 */
+function zipStore(files){
+  const enc=new TextEncoder(),T=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0;}
+  const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;};
+  const parts=[],cent=[];let off=0;
+  const hdr=(n)=>{const b=new Uint8Array(n);return [b,new DataView(b.buffer)];};
+  files.forEach(([name,text])=>{
+    const nb=enc.encode(name),db=enc.encode(text),c=crc(db);
+    const [l,lv]=hdr(30);lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);lv.setUint32(14,c,true);lv.setUint32(18,db.length,true);lv.setUint32(22,db.length,true);lv.setUint16(26,nb.length,true);
+    parts.push(l,nb,db);
+    const [g,gv]=hdr(46);gv.setUint32(0,0x02014b50,true);gv.setUint16(4,20,true);gv.setUint16(6,20,true);gv.setUint16(8,0x0800,true);gv.setUint32(16,c,true);gv.setUint32(20,db.length,true);gv.setUint32(24,db.length,true);gv.setUint16(28,nb.length,true);gv.setUint32(42,off,true);
+    cent.push(g,nb);off+=30+nb.length+db.length;});
+  const csize=cent.reduce((a,b)=>a+b.length,0),[e,ev]=hdr(22);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,csize,true);ev.setUint32(16,off,true);
+  return new Blob([...parts,...cent,e]);
+}

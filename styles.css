@@ -200,6 +200,12 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   .map-layout{grid-template-columns:220px minmax(0,1fr)}
   .detail{grid-column:1 / -1;position:static;max-height:none}
 }
+/* 태블릿 세로: 경로 목록이 sticky로 아래 카드 위에 겹치지 않도록 목록을 왼쪽 열 전체로, 카드는 오른쪽 열로 */
+@media (min-width:761px) and (max-width:1180px){
+  .map-layout .side{grid-column:1;grid-row:1 / span 2}
+  .map-layout .canvas{grid-column:2;grid-row:1}
+  .map-layout .detail{grid-column:2;grid-row:2}
+}
 @media (max-width:860px){
   .sim-grid,.quiz-layout,.hub-layout{grid-template-columns:minmax(0,1fr)}
 }
@@ -397,3 +403,8 @@ svg.cell{width:100%;max-width:400px;height:auto;display:block;margin:4px auto 0}
 .ov-inh rect{fill:var(--down-bg);stroke:var(--down);stroke-width:1.2;stroke-dasharray:3 2}
 .ov-inh text{font-size:11px;font-weight:600;text-anchor:middle;fill:var(--down);font-family:var(--f-body)}
 .ov-inh:hover rect{stroke-width:2.2}
+
+/* 퀴즈: 모름 · 오답 노트 */
+.choice.idk{border-style:dashed;color:var(--muted)}
+.choice.idk small{font-size:12px;color:var(--muted)}
+.wronglist .wmy{color:var(--down);font-size:12px}
