@@ -27,7 +27,7 @@ def build_pwa(body):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{TITLE}</title>
-<meta name="description" content="생화학2 Ch.22–25 대사 경로를 효소·기질·산물·조절자 단위로 학습하는 앱">
+<meta name="description" content="생화학2 Ch.22–26 대사 경로를 효소·기질·산물·조절자 단위로 학습하는 앱">
 <meta name="theme-color" content="#0c6a70">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">

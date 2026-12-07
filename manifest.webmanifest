@@ -1,7 +1,7 @@
 {
   "name": "대사 경로 아틀라스",
   "short_name": "대사 아틀라스",
-  "description": "생화학2 Ch.22–25 대사 경로를 효소·기질·산물·조절자 단위로 학습하는 앱",
+  "description": "생화학2 Ch.22–26 대사 경로를 효소·기질·산물·조절자 단위로 학습하는 앱",
   "lang": "ko",
   "start_url": "./index.html#map",
   "scope": "./",

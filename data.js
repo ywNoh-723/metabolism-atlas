@@ -1,6 +1,7 @@
 "use strict";
 const LOC={cyto:"Cytosol",mito:"Mitochondrial matrix",mem:"Mitochondrial membrane",er:"ER",perox:"Peroxisome",chloro:"Chloroplast",bact:"N-fixing bacteria",blood:"Blood / 혈관",gut:"Intestine",lyso:"Lysosome / endosome",sig:"Signaling"};
-const CH={22:"Ch.22 Gluconeogenesis · Glycogen · PPP",23:"Ch.23 Lipid catabolism",24:"Ch.24 Lipid biosynthesis",25:"Ch.25 Amino acid metabolism"};
+const CH={22:"Ch.22 Gluconeogenesis · Glycogen · PPP",23:"Ch.23 Lipid catabolism",24:"Ch.24 Lipid biosynthesis",25:"Ch.25 Amino acid metabolism",26:"Ch.26 Nucleotide metabolism"};
+const CHS=[22,23,24,25,26];
 const STATES=[
  {id:"none",lab:"기준 (조절 표시 없음)"},
  {id:"fed",lab:"식후 · Insulin↑",short:"식후",desc:"혈당↑ → insulin 분비. 저장(glycogen·지방) 방향."},
@@ -978,6 +979,224 @@ const CQ=[
 ];
 /* ===== 핵심 단계: rl = rate-limiting, cm = committed, irr = 비가역 조절점 =====
    src: "강의" = 강의 슬라이드에 명시, "교재" = 교재 일반지식(강의에 명시되지 않음) */
+/* ===== Ch.26 Nucleotide metabolism (강의 Ch.26 슬라이드 기준, 표시된 곳만 교재 일반지식) ===== */
+CH[26]="Ch.26 Nucleotide metabolism";
+Object.assign(E,{
+prs:{n:"Ribose-phosphate pyrophosphokinase (PRPP synthetase)",ab:"PRPP synthetase",ch:26,loc:"cyto",rx:"Ribose-5-P + ATP → PRPP (5-phosphoribosyl-1-pyrophosphate) + AMP",
+ mech:"Ribose-5-P(PPP 산물)의 C-1에 ATP의 pyrophosphate를 통째로 붙여 활성화한다. 강의: PRPP는 purine 합성의 limiting substance. PRPP는 purine·pyrimidine·His·Trp 합성과 salvage에 모두 쓰이는 branch point라서 이 단계는 committed step이 아니다.",
+ reg:[["-","ADP","allosteric (강의 Fig. 26.7)"],["-","GDP","allosteric (강의 Fig. 26.7)"]],
+ x:"Ribose-5-P는 Ch.22 PPP(oxidative phase · ribose-5-P isomerase)에서 온다."},
+ppat:{n:"Glutamine:PRPP amidotransferase",ab:"Gln-PRPP amidotransferase",ch:26,loc:"cyto",rx:"PRPP + Glutamine + H₂O → 5-Phosphoribosyl-β-amine + Glutamate + PPi",
+ mech:"Purine 합성의 committed step (강의). Gln의 amide N이 C-1을 공격하며 PPi가 떨어지고, 이때 C-1 배치가 α → β로 뒤집힌다. 방출된 PPi의 가수분해까지 합쳐 purine 고리 합성에 ATP 7개 equivalent가 든다.",
+ reg:[["-","AMP · ADP · ATP","allosteric, A-site (강의)"],["-","GMP · GDP · GTP","allosteric, G-site — A와 다른 자리라 둘이 함께 있으면 억제가 더 강하다 (강의)"],["+","PRPP","feed-forward activation (강의 Fig. 26.7)"]],
+ x:"Azaserine(Gln 유사체)의 표적. Lesch-Nyhan에서는 PRPP가 쌓여 이 효소가 과활성 → de novo 합성 200배."},
+garsyn:{n:"GAR synthetase",ch:26,loc:"cyto",rx:"5-Phosphoribosyl-β-amine + Glycine + ATP → Glycinamide ribonucleotide (GAR) + ADP + Pi",
+ mech:"Step 3. Gly의 carboxyl을 ATP로 인산화해 활성화한 뒤 amine이 공격한다. Gly 하나가 C-4, C-5, N-7을 통째로 제공 (강의)."},
+gart:{n:"GAR transformylase",ch:26,loc:"cyto",rx:"GAR + N¹⁰-Formyl-THF → Formylglycinamide ribonucleotide (FGAR) + THF",
+ mech:"Step 4. 첫 번째 one-carbon 단위(C-8)가 N¹⁰-formyl-THF에서 들어온다. 그래서 folate 대사 길항제(methotrexate 등)가 purine 합성을 간접적으로 막는다 (강의)."},
+fgams:{n:"FGAM synthetase",ch:26,loc:"cyto",rx:"FGAR + Glutamine + ATP → Formylglycinamidine ribonucleotide (FGAM) + Glutamate + ADP + Pi",
+ mech:"Step 5. C-4 carbonyl을 ATP로 인산화(P-ester)한 뒤 Gln에서 온 NH₃가 공격해 imine(amidine)을 만든다. N-3 공급 (강의).",x:"Azaserine의 두 번째 표적 (Gln 결합 자리, 강의 Fig. 26.4)."},
+airs:{n:"AIR synthetase",ch:26,loc:"cyto",rx:"FGAM + ATP → 5-Aminoimidazole ribonucleotide (AIR) + ADP + Pi",
+ mech:"Step 6. ATP가 formyl기를 인산화해 N의 공격을 돕고 imidazole(5원 고리)이 닫힌다 (강의)."},
+airc:{n:"AIR carboxylase",ch:26,loc:"cyto",rx:"AIR + HCO₃⁻ (CO₂) → Carboxyaminoimidazole ribonucleotide (CAIR)",
+ mech:"Step 7. Imidazole 고리의 carboxylation → C-6이 CO₂에서 온다 (강의). 대부분의 carboxylase와 달리 biotin이 필요 없다 (교재)."},
+saicars:{n:"SAICAR synthetase",ch:26,loc:"cyto",rx:"CAIR + Aspartate + ATP → N-Succinylo-5-aminoimidazole-4-carboxamide ribonucleotide (SAICAR) + ADP + Pi",
+ mech:"Step 8. Asp의 amino기가 carboxyl과 결합. Urea cycle의 argininosuccinate synthetase와 같은 '아미노기 빌려오기' 전략."},
+adsl:{n:"Adenylosuccinate lyase",ch:26,loc:"cyto",rx:"SAICAR → AICAR + Fumarate  ·  Adenylosuccinate → AMP + Fumarate",
+ mech:"Step 9. Asp-CH₂의 탈양성자화로 fumarate가 떨어지고 Asp의 N(N-1)만 남는다 (강의). 같은 효소가 IMP → AMP 가지의 두 번째 단계도 맡는다. Fumarate는 TCA로 (urea cycle과 같은 방식)."},
+aicart:{n:"AICAR transformylase",ch:26,loc:"cyto",rx:"AICAR + N¹⁰-Formyl-THF → FAICAR + THF",
+ mech:"Step 10. 두 번째 one-carbon 단위(C-2)가 N¹⁰-formyl-THF에서 들어온다 (강의). AICAR는 His 합성 부산물로도 생겨 이 단계로 들어온다."},
+impch:{n:"IMP cyclohydrolase",ch:26,loc:"cyto",rx:"FAICAR → IMP (inosine monophosphate) + H₂O",
+ mech:"Step 11. Amino기가 formyl기를 공격해 두 번째 고리(6원)를 닫는다 (강의). 동물에서는 AICAR transformylase와 한 polypeptide(ATIC)다 (교재)."},
+adss:{n:"Adenylosuccinate synthetase",ch:26,loc:"cyto",rx:"IMP + Aspartate + GTP → Adenylosuccinate + GDP + Pi",
+ mech:"AMP 가지 첫 단계. Asp의 N을 붙이는 '익숙한 방식' (강의). 에너지원이 GTP라는 점이 핵심: GTP가 많으면 AMP 합성이, ATP가 많으면 GMP 합성이 빨라져 두 가지가 균형을 맞춘다 (reciprocal control).",
+ reg:[["-","AMP","allosteric feedback (강의 Fig. 26.7)"]]},
+impdh:{n:"IMP dehydrogenase",ab:"IMPDH",ch:26,loc:"cyto",rx:"IMP + NAD⁺ + H₂O → Xanthosine monophosphate (XMP) + NADH",
+ mech:"GMP 가지 첫 단계: C-2를 산화한다 (강의).",reg:[["-","GMP","allosteric feedback (강의 Fig. 26.7)"]],
+ x:"Mycophenolic acid(면역억제제)의 표적 (교재)."},
+gmps:{n:"GMP synthetase",ch:26,loc:"cyto",rx:"XMP + Glutamine + ATP + H₂O → GMP + Glutamate + AMP + PPi",
+ mech:"C-2의 O를 Gln의 N으로 바꾼다 (강의). 에너지원이 ATP → AMP 가지(GTP 사용)와 교차 균형."},
+nmpk:{n:"Nucleoside monophosphate kinase",ab:"NMP kinase",ch:26,loc:"cyto",rx:"(d)NMP + ATP → (d)NDP + ADP   예: UMP + ATP → UDP + ADP",
+ mech:"염기별 특이성이 있는 NMP kinase 계열 (adenylate kinase, guanylate kinase 등). 기질: NMP와 dNMP (강의 Fig. 26.16)."},
+ndpk:{n:"Nucleoside diphosphate kinase",ab:"NDP kinase",ch:26,loc:"cyto",rx:"(d)NDP + ATP ⇌ (d)NTP + ADP   예: UDP + ATP → UTP + ADP",
+ mech:"염기 특이성이 거의 없다. 기질: NDP와 dNDP (강의). Ping-pong 기전 (교재)."},
+hgprt:{n:"Hypoxanthine-guanine phosphoribosyltransferase",ab:"HGPRT",ch:26,loc:"cyto",rx:"Hypoxanthine + PRPP → IMP + PPi  ·  Guanine + PRPP → GMP + PPi",
+ mech:"Purine salvage: 분해 경로에서 나온 염기를 PRPP와 다시 결합해 nucleotide로 되돌린다 (강의 Fig. 26.7). De novo의 11단계보다 훨씬 싸다.",
+ cl:"결손 → Lesch-Nyhan syndrome (HPRT1, X 염색체): PRPP가 쌓여 de novo 합성 200배↑, 고요산혈증·심한 관절염, 지적장애, 자해 행동 (강의)."},
+aprt:{n:"Adenine phosphoribosyltransferase",ab:"APRT",ch:26,loc:"cyto",rx:"Adenine + PRPP → AMP + PPi",mech:"Adenine 전용 salvage 효소 (교재)."},
+ntase:{n:"5'-Nucleotidase",ch:26,loc:"cyto",rx:"NMP + H₂O → Nucleoside + Pi   (AMP → adenosine, IMP → inosine, GMP → guanosine)",
+ mech:"분해 첫 단계: nucleotide → nucleoside. 기질이 중요한 대사물이라 이 효소들은 엄격히 조절된다 (강의)."},
+ada:{n:"Adenosine deaminase",ab:"ADA",ch:26,loc:"cyto",rx:"Adenosine + H₂O → Inosine + NH₄⁺",
+ mech:"PNP는 adenosine·deoxyadenosine을 기질로 쓰지 못하므로 (강의) adenine 계열은 먼저 탈아미노되어 inosine이 된다.",
+ cl:"결손 → dATP 축적 → ribonucleotide reductase 억제 → 림프구 DNA 합성 불가 → 중증 복합 면역결핍 (ADA-SCID, 교재)."},
+pnp:{n:"Purine nucleoside phosphorylase",ab:"PNP",ch:26,loc:"cyto",rx:"Inosine + Pi → Hypoxanthine + Ribose-1-P  ·  Guanosine + Pi → Guanine + Ribose-1-P",
+ mech:"Phosphorolysis (glycogen phosphorylase처럼 Pi로 끊음, 강의). Ribo- · deoxyribonucleoside 모두 기질이지만 adenosine · deoxyadenosine은 제외 (강의). 떨어진 ribose는 에너지원이 될 수 있지만 purine 고리는 아니다."},
+gda:{n:"Guanine deaminase",ch:26,loc:"cyto",rx:"Guanine + H₂O → Xanthine + NH₄⁺",mech:"Guanine 계열을 xanthine으로 모은다 (강의)."},
+xo:{n:"Xanthine oxidase",ab:"XO",ch:26,loc:"cyto",rx:"Hypoxanthine + O₂ + H₂O → Xanthine + H₂O₂  ·  Xanthine + O₂ + H₂O → Uric acid + H₂O₂",
+ mech:"Purine 고리의 두 자리를 차례로 산화해 모든 purine을 uric acid로 보낸다 (강의). 간·장 (그리고 우유)에 많다. Mo-pterin · FAD · Fe-S 보조인자 (교재).",co:"Mo-cofactor, FAD, Fe-S (교재)",
+ reg:[["-","Allopurinol","hypoxanthine 유사체, tight binding (강의 Fig. 26.11)"]],
+ cl:"Uric acid는 물에 잘 녹지 않아 과잉이면 관절 연골에 결정으로 쌓인다 → gout (강의).",
+ x:"사람·영장류는 uric acid를 소변으로 내보내지만 N의 대부분은 urea로 나간다 (강의). 새는 N 배설 자체를 uric acid로 한다."},
+cps2:{n:"Carbamoyl-phosphate synthetase II",ab:"CPS-II",ch:26,loc:"cyto",rx:"HCO₃⁻ + Glutamine + 2 ATP + H₂O → Carbamoyl-P + Glutamate + 2 ADP + Pi",
+ mech:"Pyrimidine 합성 step 1. Cytosol 효소이고 N원이 Gln (CPS-I은 mitochondria · NH₄⁺ · urea cycle). 이 carbamoyl-P는 pyrimidine 외 다른 운명이 없어 포유류에서 committed step이자 주 조절점 (강의). 동물에서는 CPS-II · ATCase · DHOase가 한 polypeptide(CAD)다 (강의).",
+ reg:[["-","UDP · UTP","allosteric feedback (강의 Fig. 26.17)"],["+","ATP","allosteric (강의 Fig. 26.17)"],["+","PRPP","allosteric (강의 Fig. 26.17)"]],
+ x:"Carbamoyl-P + Asp가 pyrimidine 고리의 6원자를 모두 제공 (강의 Fig. 26.13)."},
+atcase:{n:"Aspartate transcarbamoylase",ab:"ATCase",ch:26,loc:"cyto",rx:"Carbamoyl-P + Aspartate → Carbamoyl-aspartate + Pi",
+ mech:"Step 2. Carbamoyl-P는 '활성화된' carbamoyl기 (강의). E. coli에서는 이 단계가 주 조절점: CTP가 억제, ATP가 활성화 (강의 Fig. 26.17). 동물은 CAD의 일부.",
+ reg:[["-","CTP","allosteric feedback, E. coli (강의)"],["+","ATP","allosteric, E. coli (강의)"]]},
+dhoase:{n:"Dihydroorotase",ab:"DHOase",ch:26,loc:"cyto",rx:"Carbamoyl-aspartate → Dihydroorotate + H₂O",mech:"Step 3: 고리 닫힘과 탈수 (강의). 동물에서는 CAD의 일부."},
+dhodh:{n:"Dihydroorotate dehydrogenase",ab:"DHODH",ch:26,loc:"mem",rx:"Dihydroorotate + Q → Orotate + QH₂",
+ mech:"Step 4: 진짜 pyrimidine(orotate)이 생긴다 (강의). 포유류 효소는 mitochondria inner membrane 바깥면에 있고 전자를 ubiquinone(→ ETC)으로 넘긴다 (교재). 경로 중 유일하게 cytosol 밖.",
+ x:"Leflunomide(류머티즘 관절염)의 표적 (교재)."},
+oprt:{n:"Orotate phosphoribosyltransferase",ab:"OPRTase",ch:26,loc:"cyto",rx:"Orotate + PRPP → Orotidine-5'-monophosphate (OMP) + PPi",
+ mech:"Step 5: 완성된 고리에 ribose-P를 붙인다 — purine(고리를 ribose 위에서 조립)과 반대 순서 (강의)."},
+odc:{n:"OMP decarboxylase",ch:26,loc:"cyto",rx:"OMP → UMP + CO₂",
+ mech:"Step 6 (강의). 보조인자 없이 가장 큰 속도 증가(~10¹⁷배)를 보이는 효소 중 하나 (교재). 동물에서는 OPRTase와 한 polypeptide(UMP synthase), 결손 시 orotic aciduria (교재)."},
+ctps:{n:"CTP synthetase",ch:26,loc:"cyto",rx:"UTP + Glutamine + ATP + H₂O → CTP + Glutamate + ADP + Pi",
+ mech:"CTP는 nucleotide(UTP) 수준에서 만들어진다: C-4의 O를 Gln의 N으로 (강의 Fig. 26.16)."},
+pyrdeg:{n:"Pyrimidine 분해 효소군 (dihydropyrimidine DH → … )",ab:"Pyrimidine 분해",ch:26,loc:"cyto",rx:"Cytosine · Uracil → β-Alanine + NH₄⁺ + CO₂  ·  Thymine → β-Aminoisobutyrate + NH₄⁺ + CO₂",
+ mech:"사람은 pyrimidine을 nucleoside 형태로는 재활용하지만 자유 염기는 salvage하지 않는다 (강의). β-Alanine(자연의 β-amino acid)은 coenzyme A 합성에 재활용된다 (강의). 첫 효소 dihydropyrimidine dehydrogenase(DPD)는 5-FU를 분해한다 (교재)."},
+rnr:{n:"Ribonucleotide reductase",ab:"RNR",ch:26,loc:"cyto",rx:"NDP (ADP·GDP·CDP·UDP) + Thioredoxin(SH)₂ → dNDP + Thioredoxin(S–S) + H₂O",
+ mech:"2'-OH를 hydride로 바꾸는 이 환원이 nucleotide를 DNA 합성에 commit시킨다 (강의). E. coli 효소 α₂β₂: R1(α₂)에 catalytic site C와 조절 자리 두 개(S: specificity, A: overall activity), R2(β₂)에 Tyr radical과 Fe³⁺ (강의 Fig. 26.20). 목표: dNTP 균형 (A+T):(G+C) = 3:2 (강의).",
+ reg:[["+","ATP","A site: 활성 ON (강의)"],["-","dATP","A site: 활성 OFF, ATP보다 100배 높은 친화도 (강의)"],["·","ATP · dATP (S site)","CDP · UDP 환원 선택 (강의 Fig. 26.23)"],["·","dTTP (S site)","GDP 환원 선택 (강의)"],["·","dGTP (S site)","ADP 환원 선택 (강의)"]],
+ x:"Hydroxyurea는 R2의 Tyr radical을 없애 RNR를 억제한다 (교재)."},
+trxr:{n:"Thioredoxin reductase",ch:26,loc:"cyto",rx:"Thioredoxin(S–S) + NADPH + H⁺ → Thioredoxin(SH)₂ + NADP⁺",co:"FAD",
+ mech:"RNR에 환원력을 전달하는 단백질 사슬: NADPH → thioredoxin reductase(FAD) → thioredoxin → RNR (강의 Fig. 26.22). Thioredoxin은 다른 대사에도 쓰인다."},
+dutpase:{n:"dUTPase",ch:26,loc:"cyto",rx:"dUTP + H₂O → dUMP + PPi",
+ mech:"dUDP → dUTP → dUMP 경로의 pyrophosphatase. dUTP를 없애 DNA 합성에 U가 섞이지 않게 한다 (강의 Fig. 26.24)."},
+dcmpd:{n:"dCMP deaminase",ch:26,loc:"cyto",rx:"dCMP + H₂O → dUMP + NH₄⁺",
+ mech:"dCDP → dCMP → dUMP: dTMP 재료(dUMP)를 만드는 다른 길 (강의 Fig. 26.25).",
+ reg:[["-","dTTP","allosteric feedback (강의 그림 · 교재)"],["+","dCTP","allosteric activator (교재)"]]},
+ts:{n:"Thymidylate synthase",ab:"TS",ch:26,loc:"cyto",rx:"dUMP + N⁵,N¹⁰-Methylene-THF → dTMP + Dihydrofolate (DHF)",
+ mech:"dUMP의 5번 위치를 methylation. Reductive methylation: one-carbon이 methylene 수준으로 전달된 뒤 THF 자신의 H로 methyl까지 환원되므로 산물이 THF가 아닌 DHF다 (강의).",
+ x:"5-Fluorouracil(→ FdUMP)이 TS와 공유결합해 막는 suicide inhibitor (교재). DHF는 DHFR → THF → SHMT로 다시 N⁵,N¹⁰-methylene-THF가 된다."},
+dhfr:{n:"Dihydrofolate reductase",ab:"DHFR",ch:26,loc:"cyto",rx:"Dihydrofolate + NADPH + H⁺ → Tetrahydrofolate + NADP⁺",
+ mech:"TS가 만든 DHF를 THF로 되돌린다. 이후 SHMT(Ser → Gly)가 N⁵,N¹⁰-methylene-THF를 다시 채워 dTMP 회로가 돈다. 포유류는 pterin을 못 만들어 folate를 식이·장내 미생물에서 얻는다 (강의).",
+ reg:[["-","Methotrexate · Aminopterin","folate 유사체, 경쟁적 억제 (약물은 강의, DHFR 표적은 교재)"]]},
+dhps:{n:"Dihydropteroate synthase (세균 folate 합성)",ab:"DHPS (세균)",ch:26,loc:"cyto",rx:"p-Aminobenzoate (PABA) + Pteridine-PP → Dihydropteroate → … → Folate",
+ mech:"세균은 folate를 스스로 만든다. 사람에게는 이 효소가 없어 sulfonamide가 세균만 막는다 (교재). 강의: sulfonamide는 folate 대사 길항제인 항균제."}
+});
+P.push(
+{id:"purine",ch:26,t:"Purine de novo 합성 (IMP → AMP · GMP)",short:"Purine 합성",tissue:"모든 세포 (특히 간) · cytosol",
+ sum:"Purine 고리는 ribose-5-P 위에서 한 원자씩 조립된다 (purine nucleotide로 바로 만들어짐). PRPP → 11단계 → IMP, 이후 AMP와 GMP로 갈라진다. 9개 원자의 출처: N-1 Asp, N-3·N-9 Gln, C-4·C-5·N-7 Gly, C-6 CO₂, C-2·C-8 N¹⁰-formyl-THF.",
+ key:["PRPP synthetase = limiting substance 공급 / Gln:PRPP amidotransferase = committed step (강의)","ATP 7 equivalent: step 1·3·5·6·7·8 + step 2의 PPi 가수분해 (강의)","Folate 의존 단계 4·10 → methotrexate · sulfonamide가 간접 억제 / Gln 의존 단계 2·5 → azaserine (강의)","AMP 가지는 GTP를, GMP 가지는 ATP를 쓴다 → reciprocal control (강의)","조절: ADP·GDP ⊣ PRPP synthetase, A계열·G계열 ⊣ amidotransferase(다른 자리), PRPP ⊕, AMP ⊣ adenylosuccinate synthetase, GMP ⊣ IMP DH (강의 Fig. 26.7)"],
+ segs:[
+  {lab:"PRPP 활성화와 committed step",l:"cyto",steps:[
+    R("Ribose-5-P","prs","PRPP","ATP","AMP"),
+    R("PRPP","ppat","5-Phosphoribosyl-β-amine","Glutamine, H₂O","Glutamate, PPi")]},
+  {lab:"Imidazole 고리 (5원)",l:"cyto",steps:[
+    R("5-Phosphoribosyl-β-amine","garsyn","GAR","Glycine, ATP","ADP, Pi"),
+    R("GAR","gart","FGAR","N¹⁰-Formyl-THF","THF"),
+    R("FGAR","fgams","FGAM","Glutamine, ATP","Glutamate, ADP, Pi"),
+    R("FGAM","airs","AIR","ATP","ADP, Pi")]},
+  {lab:"6원 고리 완성 → IMP",l:"cyto",steps:[
+    R("AIR","airc","CAIR","HCO₃⁻",""),
+    R("CAIR","saicars","SAICAR","Aspartate, ATP","ADP, Pi"),
+    R("SAICAR","adsl","AICAR","","Fumarate"),
+    R("AICAR","aicart","FAICAR","N¹⁰-Formyl-THF","THF"),
+    R("FAICAR","impch","IMP","","H₂O")]},
+  {lab:"IMP → AMP · GMP",l:"cyto",steps:[
+    R("IMP","adss","Adenylosuccinate","Aspartate, GTP","GDP, Pi"),
+    R("Adenylosuccinate","adsl","AMP","","Fumarate"),
+    R("IMP","impdh","XMP","NAD⁺, H₂O","NADH"),
+    R("XMP","gmps","GMP","Glutamine, ATP","Glutamate, AMP, PPi"),
+    R("AMP","nmpk","ADP","ATP","ADP"),
+    R("ADP","ndpk","ATP","ATP","ADP")]}
+ ]},
+{id:"purdeg",ch:26,t:"Purine salvage · 분해 (→ uric acid)",short:"Purine salvage · 분해",tissue:"간 · 장 (xanthine oxidase) · 신장으로 배설",
+ sum:"Nucleotidase → nucleoside → PNP(phosphorolysis) → 염기 → xanthine → uric acid. 염기의 일부는 HGPRT가 PRPP와 결합해 nucleotide로 되돌린다(salvage). Purine 고리는 에너지원이 되지 않는다.",
+ key:["PNP는 adenosine · deoxyadenosine을 못 쓴다 → adenosine deaminase가 먼저 inosine으로 (강의 + 교재)","Xanthine oxidase가 hypoxanthine → xanthine → uric acid 두 번 산화 (강의)","Gout: uric acid 결정이 관절에 침착 / allopurinol이 XO를 막으면 더 잘 녹는 hypoxanthine·xanthine으로 배출 (강의)","Lesch-Nyhan: HGPRT 결손 → PRPP↑ → de novo 200배 → 고요산혈증 + 신경 증상 (강의)"],
+ segs:[
+  {lab:"분해 (nucleotide → 염기)",l:"cyto",steps:[
+    R("AMP","ntase","Adenosine","H₂O","Pi"),
+    R("Adenosine","ada","Inosine","H₂O","NH₄⁺"),
+    R("IMP","ntase","Inosine","H₂O","Pi"),
+    R("Inosine","pnp","Hypoxanthine","Pi","Ribose-1-P"),
+    R("GMP","ntase","Guanosine","H₂O","Pi"),
+    R("Guanosine","pnp","Guanine","Pi","Ribose-1-P")]},
+  {lab:"Uric acid까지",l:"cyto",steps:[
+    R("Hypoxanthine","xo","Xanthine","O₂, H₂O","H₂O₂"),
+    R("Guanine","gda","Xanthine","H₂O","NH₄⁺"),
+    R("Xanthine","xo","Uric acid","O₂, H₂O","H₂O₂")]},
+  {lab:"Salvage (HGPRT · APRT)",l:"cyto",steps:[
+    R("Hypoxanthine","hgprt","IMP","PRPP","PPi"),
+    R("Guanine","hgprt","GMP","PRPP","PPi"),
+    R("Adenine","aprt","AMP","PRPP","PPi")]}
+ ]},
+{id:"pyrsyn",ch:26,t:"Pyrimidine 합성 · 분해",short:"Pyrimidine",tissue:"Cytosol (DHODH만 mitochondria inner membrane)",
+ sum:"Purine과 반대로 고리를 먼저 완성(orotate)한 뒤 PRPP의 ribose-P를 붙인다. 6원자는 carbamoyl-P와 aspartate 두 전구체에서만 온다. UMP → UDP → UTP → CTP.",
+ key:["CPS-II (cytosol, Gln) = 포유류 committed step · 조절점: UDP·UTP ⊣, ATP·PRPP ⊕ (강의)","E. coli는 ATCase에서 조절: CTP ⊣, ATP ⊕ (강의)","동물은 CPS-II · ATCase · DHOase가 한 polypeptide (CAD) (강의)","CTP는 UTP + Gln으로 nucleotide 수준에서 만든다 (강의)","분해: C·U → β-alanine (CoA 재료), T → β-aminoisobutyrate. 사람은 자유 pyrimidine 염기를 salvage하지 않는다 (강의)"],
+ segs:[
+  {lab:"고리 조립 (orotate까지)",l:"cyto",steps:[
+    R("HCO₃⁻ + Glutamine","cps2","Carbamoyl-P","2 ATP","2 ADP, Pi, Glu"),
+    R("Carbamoyl-P","atcase","Carbamoyl-aspartate","Aspartate","Pi"),
+    R("Carbamoyl-aspartate","dhoase","Dihydroorotate","","H₂O")]},
+  {lab:"Orotate (mitochondria inner membrane)",l:"mem",steps:[
+    R("Dihydroorotate","dhodh","Orotate","Q","QH₂")]},
+  {lab:"Ribose-P 결합 → UMP → CTP",l:"cyto",steps:[
+    R("Orotate","oprt","OMP","PRPP","PPi"),
+    R("OMP","odc","UMP","","CO₂"),
+    R("UMP","nmpk","UDP","ATP","ADP"),
+    R("UDP","ndpk","UTP","ATP","ADP"),
+    R("UTP","ctps","CTP","Glutamine, ATP","Glutamate, ADP, Pi")]},
+  {lab:"분해",l:"cyto",steps:[
+    R("Cytosine · Uracil","pyrdeg","β-Alanine","","NH₄⁺, CO₂"),
+    R("Thymine","pyrdeg","β-Aminoisobutyrate","","NH₄⁺, CO₂")]}
+ ]},
+{id:"dntp",ch:26,t:"Deoxyribonucleotide · dTMP 합성",short:"dNTP · dTMP",tissue:"분열하는 세포 (S기)",
+ sum:"Ribonucleotide reductase가 NDP의 2'-OH를 환원해 dNDP를 만든다 (DNA에 commit). 환원력은 NADPH → thioredoxin reductase → thioredoxin. dTMP는 dUMP를 thymidylate synthase가 N⁵,N¹⁰-methylene-THF로 methylation해서 만든다.",
+ key:["RNR: A site(ATP ⊕, dATP ⊣)가 켜고 끄며, S site(ATP/dATP → CDP·UDP, dTTP → GDP, dGTP → ADP)가 기질을 고른다 (강의 Fig. 26.23)","목표 비율 (A+T):(G+C) = 3:2 (강의)","dUMP의 두 출처: dUDP → dUTP → (dUTPase) dUMP, dCDP → dCMP → (dCMP deaminase) dUMP (강의)","TS는 reductive methylation → 산물이 DHF → DHFR(methotrexate 표적) → THF → SHMT로 회로 (강의 + 교재)","항암 표적: RNR(hydroxyurea), TS(5-FU), DHFR(methotrexate) (교재 · 강의)"],
+ segs:[
+  {lab:"Ribonucleotide reductase",l:"cyto",steps:[
+    R("NDP (ADP · GDP · CDP · UDP)","rnr","dNDP","Thioredoxin (SH)₂","Thioredoxin (S–S), H₂O"),
+    R("Thioredoxin (S–S)","trxr","Thioredoxin (SH)₂","NADPH","NADP⁺"),
+    R("dNDP","ndpk","dNTP","ATP","ADP")]},
+  {lab:"dUMP 만들기",l:"cyto",steps:[
+    R("dUDP","ndpk","dUTP","ATP","ADP"),
+    R("dUTP","dutpase","dUMP","H₂O","PPi"),
+    R("dCMP","dcmpd","dUMP","H₂O","NH₄⁺")]},
+  {lab:"dTMP와 folate 회로",l:"cyto",steps:[
+    R("dUMP","ts","dTMP","N⁵,N¹⁰-Methylene-THF","Dihydrofolate"),
+    R("Dihydrofolate","dhfr","Tetrahydrofolate","NADPH","NADP⁺"),
+    R("Tetrahydrofolate","shmt","N⁵,N¹⁰-Methylene-THF","Serine","Glycine"),
+    R("dTMP","nmpk","dTDP","ATP","ADP"),
+    R("dTDP","ndpk","dTTP","ATP","ADP")]}
+ ]}
+);
+HUBS.push(
+{id:"prpp",n:"PRPP",kind:"분자",match:["prpp"],sum:"Ribose-5-P(PPP)를 ATP로 활성화한 '리보스 공급원'. Purine·pyrimidine de novo, salvage, His·Trp 합성이 모두 쓰는 branch point라서 PRPP synthetase는 committed step이 아니다.",
+ roles:[["ppp","Ribose-5-P 공급 (Ch.22)"],["purine","PRPP synthetase 산물 → Gln:PRPP amidotransferase (committed) · amidotransferase feed-forward 활성"],["pyrsyn","OPRTase가 orotate에 ribose-P 부착 · CPS-II 활성화"],["purdeg","HGPRT · APRT salvage 기질 (Lesch-Nyhan에서 축적)"],["aasyn","His (ATP-PRT) · Trp (anthranilate 이후) 합성"]]},
+{id:"thf",n:"Tetrahydrofolate (one-carbon)",kind:"보조인자",match:["thf","n¹⁰-formyl-thf","n⁵,n¹⁰-methylene-thf","tetrahydrofolate","dihydrofolate"],sum:"CO₂(biotin)를 뺀 모든 산화 수준의 one-carbon 운반체 (강의). 포유류는 pterin을 못 만들어 식이·장내 미생물에서 folate를 얻는다. 1C 단위는 Gly, Ser, His에서 온다.",
+ enz:["shmt","gart","aicart","ts","dhfr","mets"],roles:[["aasyn","SHMT: Ser → Gly + N⁵,N¹⁰-methylene-THF / Met synthase: N⁵-methyl-THF"],["purine","GAR transformylase · AICAR transformylase (C-8, C-2)"],["dntp","Thymidylate synthase (→ DHF) · DHFR · SHMT 회로"]]},
+{id:"glnN",n:"Glutamine (amide N 공여)",kind:"분자",match:["glutamine"],sum:"Nucleotide 고리의 N 상당수가 Gln의 amide에서 온다. 그래서 Gln 유사체(azaserine)가 nucleotide 합성을 막는다.",
+ roles:[["nh4","GS 산물 (NH₄⁺ 저장 · 운반)"],["purine","Amidotransferase (N-9), FGAM synthetase (N-3), GMP synthetase"],["pyrsyn","CPS-II (N-3), CTP synthetase"],["aasyn","Asn synthetase, anthranilate synthase, His 합성"]]},
+{id:"aspN",n:"Aspartate (N 공여)",kind:"분자",match:["aspartate"],sum:"Asp의 amino기를 붙인 뒤 fumarate로 탄소를 떼어 내는 전략이 urea cycle과 purine 합성에 반복된다. Pyrimidine에서는 탄소 골격까지 고리에 들어간다.",
+ roles:[["urea","Argininosuccinate synthetase → fumarate"],["purine","SAICAR synthetase (N-1), adenylosuccinate synthetase (AMP의 6-NH₂)"],["pyrsyn","ATCase: 고리 원자 4개 제공"],["aasyn","OAA transamination → Asp family"]]}
+);
+HUBS.forEach(hb=>{if(hb.id==="nadph")hb.roles.push(["dntp","Thioredoxin reductase → thioredoxin → ribonucleotide reductase · DHFR"]);
+ if(hb.id==="carbp")hb.roles.push(["pyrsyn","CPS-II (cytosol, Gln) → ATCase → pyrimidine"]);
+ if(hb.id==="serine")hb.roles.push(["dntp","SHMT가 dTMP 합성용 N⁵,N¹⁰-methylene-THF 공급"]);
+ if(hb.id==="fumarate")hb.roles.push(["purine","Adenylosuccinate lyase (SAICAR → AICAR, adenylosuccinate → AMP)"]);
+ if(hb.id==="amp")hb.roles.push(["purine","Gln:PRPP amidotransferase A-site · adenylosuccinate synthetase feedback"]);});
+CMP.push(
+{t:"Purine vs Pyrimidine 합성",h:["Purine","Pyrimidine"],r:[["고리 조립","Ribose-5-P(PRPP) 위에서 원자별 조립","고리(orotate) 먼저 완성 후 PRPP 결합"],["첫 nucleotide","IMP","OMP → UMP"],["고리 원자 출처","Asp, Gln ×2, Gly, CO₂, N¹⁰-formyl-THF ×2","Carbamoyl-P(HCO₃⁻ + Gln) + Asp"],["Committed step","Gln:PRPP amidotransferase","CPS-II (동물) · ATCase (E. coli)"],["Feedback","AMP·GMP 계열 (A-site, G-site)","UDP·UTP ⊣ CPS-II / CTP ⊣ ATCase"],["분해 산물","Uric acid (사람)","β-Alanine · β-aminoisobutyrate + NH₄⁺ + CO₂"],["Salvage (사람)","HGPRT · APRT로 염기 재활용","자유 염기는 salvage 안 함 (nucleoside만)"]]},
+{t:"AMP vs GMP 합성 (IMP에서)",h:["AMP 가지","GMP 가지"],r:[["첫 효소","Adenylosuccinate synthetase","IMP dehydrogenase"],["N 공급","Aspartate (→ fumarate 방출)","Glutamine"],["에너지원","GTP","ATP"],["Feedback","AMP ⊣","GMP ⊣"],["의미","GTP가 많으면 AMP를, ATP가 많으면 GMP를 더 만듦 → reciprocal 균형",""]]},
+{t:"Ribonucleotide reductase 조절 자리",h:["Activity site (A)","Specificity site (S)"],r:[["결합","ATP (ON) · dATP (OFF)","ATP · dATP · dTTP · dGTP"],["역할","효소 전체 on/off","어떤 NDP를 환원할지 선택"],["순서","① ATP → ON ⑥ dATP 축적 → OFF","② ATP: CDP·UDP → ④ dTTP: GDP → ⑤ dGTP: ADP"],["특징","dATP 친화도가 ATP의 100배","(A+T):(G+C) = 3:2 균형"]]}
+);
+CQ.push(
+[26,"Purine de novo 합성의 committed step을 촉매하는 효소는?",["Glutamine:PRPP amidotransferase","PRPP synthetase","IMP dehydrogenase","Adenylosuccinate synthetase"],"PRPP는 여러 경로가 쓰는 branch point라서, PRPP를 purine에만 쓰게 만드는 다음 단계(amidotransferase)가 committed step이다 (강의).","purine"],
+[26,"Purine 고리 9개 원자 중 glycine이 제공하는 것은?",["C-4, C-5, N-7","N-1","N-3, N-9","C-2, C-8"],"N-1 Asp, N-3·N-9 Gln, C-4·C-5·N-7 Gly, C-6 CO₂, C-2·C-8 THF (강의 Fig. 26.2).","purine"],
+[26,"IMP → AMP 가지의 에너지원은?",["GTP","ATP","UTP","NADH"],"AMP 합성은 GTP를, GMP 합성은 ATP를 쓴다 → 두 가지가 서로를 맞춰 주는 reciprocal control (강의).","purine"],
+[26,"Methotrexate와 sulfonamide가 purine 합성을 (간접적으로) 막는 이유는?",["Step 4·10이 N¹⁰-formyl-THF에 의존하기 때문","Gln 결합 자리를 공유결합으로 막기 때문","PRPP synthetase를 직접 억제하기 때문","Xanthine oxidase를 억제하기 때문"],"Folate 길항제는 one-carbon 공급을 끊어 GAR transformylase·AICAR transformylase 단계를 멈춘다 (강의).","purine"],
+[26,"Allopurinol이 gout를 치료하는 원리는?",["Xanthine oxidase를 막아 더 잘 녹는 hypoxanthine·xanthine으로 배출되게 함","HGPRT를 활성화해 uric acid를 재활용함","Uric acid의 신장 재흡수를 촉진함","PNP를 억제함"],"Hypoxanthine 유사체로 XO에 단단히 결합 (강의 Fig. 26.11).","purdeg"],
+[26,"Lesch-Nyhan syndrome에서 purine de novo 합성이 크게 증가하는 이유로 강의에서 제시한 것은?",["HGPRT가 없어 쓰이지 않은 PRPP가 amidotransferase를 feed-forward 활성화","Xanthine oxidase 과활성","AMP가 amidotransferase를 활성화","CPS-II의 탈억제"],"Salvage에 쓰일 PRPP가 남아 de novo 경로를 200배 끌어올린다 (강의).","purdeg"],
+[26,"포유류 pyrimidine 합성의 committed step은?",["CPS-II","ATCase","OMP decarboxylase","CTP synthetase"],"CPS-II가 만든 carbamoyl-P는 pyrimidine 외 다른 운명이 없다 (강의). E. coli는 ATCase에서 조절한다.","pyrsyn"],
+[26,"CPS-I과 CPS-II의 차이로 옳은 것은?",["CPS-II는 cytosol에서 Gln을 N원으로 쓴다","CPS-II는 mitochondria에서 NH₄⁺를 쓴다","CPS-I은 ATP를 쓰지 않는다","CPS-I은 pyrimidine 합성 전용이다"],"CPS-I: mito · NH₄⁺ · urea cycle, CPS-II: cytosol · Gln · pyrimidine (강의).","pyrsyn"],
+[26,"Ribonucleotide reductase의 activity site에 dATP가 결합하면?",["효소 전체가 꺼진다","GDP 환원이 선택된다","CDP·UDP 환원이 선택된다","ADP 환원이 선택된다"],"A site: ATP ON, dATP OFF (dATP 친화도 100배) (강의).","dntp"],
+[26,"Thymidylate synthase 반응의 산물이 THF가 아니라 DHF인 이유는?",["Methylene을 methyl로 환원하는 전자를 THF 자신이 내주기 때문 (reductive methylation)","NADPH가 직접 소모되기 때문","SAM이 methyl 공여체이기 때문","dUMP가 산화되기 때문"],"그래서 DHFR(→ THF)과 SHMT(→ CH₂-THF)가 있어야 회로가 돈다 (강의 + 교재).","dntp"],
+[26,"dUTPase가 중요한 이유는?",["dUTP를 dUMP로 바꿔 DNA에 U가 들어가지 않게 함","dUMP를 dTMP로 바꿈","dCTP를 만듦","Uracil을 β-alanine으로 분해함"],"dUTP → dUMP + PPi, 동시에 dTMP 재료 공급 (강의 Fig. 26.24).","dntp"]
+);
+
 /* ===== 아미노산 생합성 보강 (family별 상세 단계 · feedback 억제) — 교재 일반지식 ===== */
 Object.assign(E,{
 thrs:{n:"Homoserine kinase · Threonine synthase",ab:"HSK · Thr synthase",ch:25,loc:"cyto",rx:"Homoserine + ATP → O-Phosphohomoserine + ADP → (H₂O) Threonine + Pi",co:"PLP (threonine synthase)",
@@ -1037,6 +1256,13 @@ pdhy:{n:"Prephenate dehydrogenase → aminotransferase",ab:"Prephenate DH · AT"
  ["atppr",["-","Histidine","allosteric feedback (교재)"]]
 ].forEach(([id,r])=>{(E[id].reg=E[id].reg||[]).push(r);});
 const KEYSTEP={
+prs:{t:["rl"],p:"Purine 합성",src:"강의",why:"강의: 'PRPP, made by PRPP synthetase, is the limiting substance for purine synthesis'. ADP·GDP가 allosteric 억제. 단, PRPP는 branch point라 committed step은 다음 단계다."},
+ppat:{t:["cm"],p:"Purine 합성",src:"강의",why:"강의: PRPP가 branch point이므로 다음 단계인 Gln:PRPP amidotransferase가 committed step. A계열·G계열 nucleotide가 서로 다른 자리에서 억제, PRPP가 활성화."},
+adss:{t:["cm"],p:"AMP 합성 (IMP 이후)",src:"교재",why:"IMP를 AMP 가지로 보내는 첫 단계. AMP가 feedback 억제하고 GTP를 에너지원으로 쓴다 (조절 회로는 강의 Fig. 26.7)."},
+impdh:{t:["cm"],p:"GMP 합성 (IMP 이후)",src:"교재",why:"IMP를 GMP 가지로 보내는 첫 단계. GMP가 feedback 억제 (조절 회로는 강의 Fig. 26.7)."},
+cps2:{t:["cm","rl"],p:"Pyrimidine 합성 (동물)",src:"강의",why:"강의: carbamoyl-P를 pyrimidine 외에 쓸 곳이 없어 포유류 pyrimidine 합성의 committed step이고, 동물에서는 이 효소에서 조절된다 (UDP·UTP ⊣, ATP·PRPP ⊕)."},
+atcase:{t:["rl"],p:"Pyrimidine 합성 (E. coli)",src:"강의",why:"강의: 세균에서는 ATCase가 pyrimidine 합성의 조절점 (CTP ⊣, ATP ⊕)."},
+rnr:{t:["cm","rl"],p:"Deoxyribonucleotide 합성",src:"강의",why:"강의: 2'-위치 환원이 nucleotide를 DNA 합성에 commit시킨다. A site(on/off)와 S site(기질 선택)로 dNTP 공급 전체를 조절."},
 als:{t:["cm"],p:"분지 아미노산 (Val·Leu·Ile)",src:"교재",why:"Pyruvate(또는 α-ketobutyrate)를 분지 아미노산 합성으로 보내는 첫 공용 단계. Val이 feedback 억제하고 sulfonylurea 계열 제초제의 표적."},
 td:{t:["cm"],p:"Isoleucine",src:"교재",why:"Thr을 Ile 합성으로 보내는 첫 단계. Ile이 allosteric 억제한다."},
 dhdps:{t:["cm"],p:"Lysine (DAP 경로)",src:"교재",why:"Asp-semialdehyde를 Lys 가지로 보내는 첫 단계. Lys가 feedback 억제."},
@@ -1074,7 +1300,7 @@ const KTAG={rl:["Rate-limiting","k-rl","전체 flux를 결정하는 가장 느�
         antibody 항체 차단 / transport 수송 억제 / allosteric allosteric 억제 / indirect 간접(다중 기전) / defect 효소 결손
    src: 강의 = 강의 슬라이드, 교재 = 교재 일반지식으로 보충 */
 const ACT={competitive:["경쟁적 억제","a-inh"],covalent:["비가역 공유결합 억제","a-cov"],reversible:["가역 억제","a-inh"],agonist:["수용체 작용제","a-ago"],antibody:["단일클론 항체","a-ab"],transport:["수송 억제","a-inh"],allosteric:["Allosteric 억제","a-inh"],indirect:["간접 · 다중 기전","a-ind"],defect:["효소 결손","a-def"]};
-const DCAT={glu:"혈당 · 당뇨",lip:"지질 · 콜레스테롤",inf:"염증 · 진통",exp:"실험적 억제제 · 조절 물질",agr:"제초제 (식물·미생물 아미노산 합성)",gen:"유전 대사 질환"};
+const DCAT={glu:"혈당 · 당뇨",lip:"지질 · 콜레스테롤",inf:"염증 · 진통",exp:"실험적 억제제 · 조절 물질",agr:"제초제 (식물·미생물 아미노산 합성)",nuc:"항암 · 항균 · 통풍 (nucleotide 대사)",gen:"유전 대사 질환"};
 const DRUGS=[
 {id:"metformin",n:"Metformin",cat:"glu",kind:"drug",ch:22,act:"indirect",use:"Type 2 diabetes (insulin resistance)",src:"강의",
  targets:[["cx1","억제"],["ampd","억제"],["ampk","간접 활성"],["fbpase1","간접 억제 (AMP↑)"],["pc2","GLP-1 분비↑"]],
@@ -1159,6 +1385,37 @@ const DRUGS=[
 {id:"g_hcu",n:"Homocystinuria",cat:"gen",kind:"disease",ch:25,act:"defect",use:"B₆ (pyridoxine) · 저-Met 식이 · betaine · folate/B₁₂",src:"교재",
  targets:[["cbs","결손"],["mets","재메틸화 (betaine·B₁₂로 보조)"]],chain:["Methionine → SAM","Homocysteine","⊣ CBS (결손)","Homocysteine↑ · Met↑, Cys 조건부 필수"],
  mech:"Cystathionine β-synthase 결손이 가장 흔한 원인. Homocysteine이 cystathionine으로 가지 못하고 쌓인다.",
- effect:"수정체 탈구, 혈전증, marfanoid 체형, 지적장애.",pid:"aasyn"}
+ effect:"수정체 탈구, 혈전증, marfanoid 체형, 지적장애.",pid:"aasyn"},
+{id:"azaserine",n:"Azaserine",cat:"nuc",kind:"drug",ch:26,act:"covalent",use:"항암제 (실험적)",src:"강의",
+ targets:[["ppat","공유결합 억제"],["fgams","공유결합 억제"]],chain:["Glutamine 유사체","⊣ Gln 의존 효소 (step 2 · step 5)","Purine 합성↓","빠르게 자라는 세포 성장↓"],
+ mech:"Glutamine analog. Gln 결합 자리의 nucleophile에 공유결합해 Gln 의존 효소를 비가역적으로 막는다 (강의 Fig. 26.4).",
+ effect:"Nucleotide를 많이 필요로 하는 종양·세균이 더 민감하다 (강의).",pid:"purine"},
+{id:"methotrexate",n:"Methotrexate · Aminopterin",alias:["엽산 유사체"],cat:"nuc",kind:"drug",ch:26,act:"competitive",use:"항암 화학요법 (methotrexate는 류머티즘 관절염에도)",src:"강의",
+ targets:[["dhfr","경쟁적 억제 (교재)"],["gart","THF 고갈로 간접 억제"],["aicart","THF 고갈로 간접 억제"],["ts","CH₂-THF 고갈로 간접 억제"]],chain:["Folate 유사체","⊣ DHFR","THF·N¹⁰-formyl-THF·CH₂-THF↓","Purine 합성 step 4·10↓ · dTMP↓"],
+ mech:"강의: folic acid 유사체로 folate 대사를 막아 purine 합성 → 핵산 합성 → 세포 성장을 간접적으로 억제. 직접 표적은 DHFR (교재).",
+ effect:"분열이 빠른 세포에서 DNA 합성이 멈춘다.",pid:"dntp"},
+{id:"sulfonamide",n:"Sulfonamides",alias:["Sulfa drugs"],cat:"nuc",kind:"drug",ch:26,act:"competitive",use:"항균제",src:"강의",
+ targets:[["dhps","PABA 경쟁 (교재)"],["gart","folate 부족으로 간접 억제"]],chain:["PABA 유사체","⊣ 세균 dihydropteroate synthase","세균 folate↓","Purine 합성↓"],
+ mech:"강의: folate 대사 길항제인 항균제. 세균이 folate를 만드는 효소에서 PABA와 경쟁한다 (교재).",
+ effect:"사람은 folate를 만들지 않고 식이에서 얻으므로 영향을 받지 않는다.",pid:"purine"},
+{id:"allopurinol",n:"Allopurinol",cat:"nuc",kind:"drug",ch:26,act:"competitive",use:"Gout · 고요산혈증",src:"강의",
+ targets:[["xo","억제"]],chain:["Hypoxanthine 유사체","⊣ Xanthine oxidase","Uric acid↓","Hypoxanthine · xanthine으로 배출"],
+ mech:"Hypoxanthine의 유사체로 xanthine oxidase에 단단히 결합해 uric acid 생성을 막는다 (강의 Fig. 26.11). XO가 allopurinol을 alloxanthine으로 바꾸고 이것이 더 강하게 결합한다 (교재).",
+ effect:"Hypoxanthine·xanthine은 더 잘 녹아 해로운 농도로 쌓이지 않는다 (강의).",pid:"purdeg"},
+{id:"fu5",n:"5-Fluorouracil",alias:["5-FU"],cat:"nuc",kind:"drug",ch:26,act:"covalent",use:"항암제 (대장암 등)",src:"교재",
+ targets:[["ts","FdUMP가 공유결합 (suicide)"]],chain:["5-FU → FdUMP","⊣ Thymidylate synthase","dTMP↓","DNA 합성↓ ('thymineless death')"],
+ mech:"FdUMP가 TS · CH₂-THF와 공유결합 3자 복합체를 만들어 효소를 영구히 막는 mechanism-based inhibitor.",effect:"분열하는 세포의 dTTP가 바닥난다.",pid:"dntp"},
+{id:"hydroxyurea",n:"Hydroxyurea",cat:"nuc",kind:"drug",ch:26,act:"reversible",use:"항암 · 겸상적혈구병",src:"교재",
+ targets:[["rnr","Tyr radical 제거"]],chain:["Hydroxyurea","⊣ Ribonucleotide reductase (R2 radical)","dNTP↓","DNA 합성↓"],
+ mech:"R2(β₂)의 tyrosyl radical을 없애 RNR 촉매를 멈춘다.",effect:"S기 세포 증식 억제.",pid:"dntp"},
+{id:"g_gout",n:"Gout (통풍)",cat:"gen",kind:"disease",ch:26,act:"indirect",use:"Allopurinol (XO 억제)",src:"강의",
+ targets:[["xo","uric acid 생성"],["prs","과활성 변이 시 과생산 (교재)"]],chain:["Purine 과생산 또는 배설 장애","고요산혈증","Uric acid 결정 → 관절 연골"],
+ mech:"강의: 고요산혈증은 uric acid 배설 장애나 purine 과생산의 결과. Uric acid·urate 염은 물에 잘 녹지 않아 과잉이면 침전한다.",effect:"관절 통증 (말단 관절의 urate 침착).",pid:"purdeg"},
+{id:"g_lnsyn",n:"Lesch-Nyhan syndrome",cat:"gen",kind:"disease",ch:26,act:"defect",use:"Allopurinol (요산만 조절, 신경 증상은 남음)",src:"강의",
+ targets:[["hgprt","결손 (HPRT1, X 염색체)"],["ppat","PRPP feed-forward 과활성"]],chain:["HGPRT 결손","PRPP 축적","De novo purine 합성 200배↑","Uric acid↑"],
+ mech:"HGPRT 결손으로 salvage가 막히고, 남은 PRPP가 de novo 경로를 feed-forward로 활성화한다 (강의).",effect:"심한 관절염, 지적장애, 자해 행동 등 신경 증상 (강의).",pid:"purdeg"},
+{id:"g_scid",n:"ADA 결핍 (SCID)",cat:"gen",kind:"disease",ch:26,act:"defect",use:"효소 보충 · 유전자 치료 · 골수 이식",src:"교재",
+ targets:[["ada","결손"],["rnr","dATP 축적으로 억제"]],chain:["Adenosine deaminase 결손","dAdenosine → dATP 축적","⊣ Ribonucleotide reductase (A site)","림프구 DNA 합성 불가"],
+ mech:"PNP가 (deoxy)adenosine을 못 쓰므로 ADA가 없으면 dATP가 쌓이고, dATP가 RNR를 끈다 (RNR 조절은 강의 내용).",effect:"T·B 림프구 결핍 → 중증 복합 면역결핍.",pid:"dntp"}
 ];
 const DRUG_BY_ENZ={};DRUGS.forEach(d=>d.targets.forEach(t=>{(DRUG_BY_ENZ[t[0]]=DRUG_BY_ENZ[t[0]]||[]).push(d.id);}));

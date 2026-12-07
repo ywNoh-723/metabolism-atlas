@@ -25,7 +25,7 @@ function hubFor(nm){const n=norm(nm);return HUBS.find(hb=>hb.match.indexOf(n)>=0
 /* state */
 const ui=store.get("mpa.ui",{});
 const S={view:"map",pid:PBY[ui.pid]?ui.pid:"gng",sel:null,st:ui.st||"none",hide:false,rev:new Set(),hub:"acetylcoa",cmp:0,
-  q:{chs:new Set([22,23,24,25]),types:new Set(["rx","prod","loc","reg","key","drug","state","concept"]),cur:null,done:false,pick:-1,recent:[],
+  q:{chs:new Set(CHS),types:new Set(["rx","prod","loc","reg","key","drug","state","concept"]),cur:null,done:false,pick:-1,recent:[],
      score:store.get("mpa.score",{c:0,t:0,streak:0,best:0}),wrong:store.get("mpa.wrong",[])}};
 function saveUI(){store.set("mpa.ui",{pid:S.pid,st:S.st});}
 
@@ -39,7 +39,7 @@ sel.addEventListener("change",()=>{S.st=sel.value;saveUI();render();});
 function fluxChip(d){if(!d)return"";const x=DIR[d];return `<span class="chip ${x[0]}">${x[1]} ${x[2]}</span>`;}
 function renderSide(){
   let out="";
-  [22,23,24,25].forEach(c=>{
+  CHS.forEach(c=>{
     out+=`<h3><span class="chdot" style="background:var(--c${c})"></span>${h(CH[c])}</h3>`;
     P.filter(p=>p.ch===c).forEach(p=>{
       const d=S.st!=="none"&&p.pst?p.pst[S.st]:null;
@@ -49,7 +49,7 @@ function renderSide(){
   $("#sideList").innerHTML=out;
   const ps=$("#pwSel");
   if(ps){
-    ps.innerHTML=[22,23,24,25].map(c=>`<optgroup label="${h(CH[c])}">${P.filter(p=>p.ch===c).map(p=>{const d=S.st!=="none"&&p.pst?p.pst[S.st]:null;return `<option value="${p.id}">${h(p.short)}${d?"  "+DIR[d][1]:""}</option>`;}).join("")}</optgroup>`).join("");
+    ps.innerHTML=CHS.map(c=>`<optgroup label="${h(CH[c])}">${P.filter(p=>p.ch===c).map(p=>{const d=S.st!=="none"&&p.pst?p.pst[S.st]:null;return `<option value="${p.id}">${h(p.short)}${d?"  "+DIR[d][1]:""}</option>`;}).join("")}</optgroup>`).join("");
     ps.value=S.pid;
   }
 }
@@ -126,7 +126,7 @@ function renderDetail(){
   const el=detailEl();if(!el)return;const p=PBY[S.pid];
   if(S.sel&&S.sel.t==="cell"){el.innerHTML=ovCellPanel();return;}
   if(!S.sel&&S.view==="overview"){
-    el.innerHTML=`<div class="eyebrow" style="color:var(--accent)">전체 지도</div><h3>Ch.22–25 대사의 연결</h3><p class="sub">효소(알약)나 분자(상자)를 누르면 여기에 카드가 열립니다. 구역 제목을 누르면 그 경로의 상세 도식으로 이동합니다.</p>
+    el.innerHTML=`<div class="eyebrow" style="color:var(--accent)">전체 지도</div><h3>Ch.22–26 대사의 연결</h3><p class="sub">효소(알약)나 분자(상자)를 누르면 여기에 카드가 열립니다. 구역 제목을 누르면 그 경로의 상세 도식으로 이동합니다.</p>
     <div class="dsec"><h5>읽는 법</h5><p class="empty-hint">화살표는 반응 방향, 양쪽 화살표는 가역 반응입니다. 상자 색은 세포 내 위치, 구역 테두리 색은 챕터(주황 22 · 분홍 23 · 파랑 24 · 초록 25)를 뜻합니다. 점선 상자는 다른 구역에 있는 분자를 다시 그려 둔 참조입니다.</p></div>
     <div class="dsec"><h5>추천 따라가기</h5><ul class="cascade" style="padding-left:18px"><li>Acetyl-CoA를 찾아 TCA · ketone · FA 합성 · cholesterol로 갈라지는 길 보기</li><li>"경로 강조"에서 Gluconeogenesis를 골라 우회 효소 4개 확인</li><li>상단 "대사 상태"를 공복으로 바꿔 켜지는(초록) 효소와 꺼지는(빨강) 효소 비교</li><li>Propionyl-CoA에서 홀수 사슬 지방산과 Val·Ile·Met 분해가 만나는 지점 보기</li></ul></div>`;
     return;
@@ -171,7 +171,7 @@ function renderSim(){
   <div class="states">${STATES.filter(s=>s.id!=="none").map(s=>`<button class="stcard" data-state="${s.id}" aria-pressed="${s.id===sid}"><b>${h(s.short)}</b><span>${h(s.desc)}</span></button>`).join("")}</div>
   <div class="sim-grid"><div class="panel"><h3>신호 전달 순서</h3><ol class="cascade">${CASCADE[sid].map(c=>`<li>${h(c)}</li>`).join("")}</ol></div>
   <div class="panel"><h3>경로 flux</h3>`;
-  [22,23,24,25].forEach(c=>{
+  CHS.forEach(c=>{
     const ps=P.filter(p=>p.ch===c&&p.pst&&p.pst[sid]);if(!ps.length)return;
     out+=`<div class="subh" style="color:var(--c${c})">${h(CH[c])}</div><div class="fluxgrid">${ps.map(p=>`<button class="fluxrow" data-go="${p.id}||">${h(p.short)} ${fluxChip(p.pst[sid])}</button>`).join("")}</div>`;
   });
@@ -209,7 +209,7 @@ function renderHub(){
   $("#v-hub").innerHTML=`<div class="pw-head"><div class="eyebrow" style="color:var(--accent)">연결 지도</div><h2>챕터를 잇는 분자와 보조인자</h2><p class="sum">한 분자가 여러 경로에서 어떤 역할을 하는지 봅니다. 바깥 상자(챕터 색)를 누르면 그 경로 도식으로 이동합니다.</p></div>
   <div class="hub-layout"><aside class="side hublist">${list}</aside><div style="min-width:0;display:grid;gap:18px">
    <div class="panel"><div class="eyebrow">${h(hb.kind)}</div><h3 style="font-size:22px;margin:2px 0 6px">${h(hb.n)}</h3><p style="margin:0 0 8px;max-width:75ch">${h(hb.sum)}</p>
-    <div class="legend" style="margin-bottom:6px">${[22,23,24,25].map(c=>`<span><i style="background:var(--c${c})"></i>${h(CH[c])}</span>`).join("")}</div>
+    <div class="legend" style="margin-bottom:6px">${CHS.map(c=>`<span><i style="background:var(--c${c})"></i>${h(CH[c])}</span>`).join("")}</div>
     <div class="radial-wrap">${radial(hb)}</div>
     <div class="roles">${hb.roles.map(r=>`<div class="role"><button class="linkbtn" data-go="${r[0]}||"><span class="chdot" style="background:var(--c${PBY[r[0]].ch})"></span> ${h(PBY[r[0]].short)}</button><div>${h(r[1])}</div></div>`).join("")}</div>
     ${hb.enz?`<div class="dsec"><h5>관련 효소</h5><div class="linklist">${hb.enz.map(id=>{const u=(ENZUSE[id]||[])[0];return u?`<button class="linkbtn" data-go="${u.pid}|enz|${id}">${h(enzName(id))}</button>`:"";}).join("")}</div></div>`:""}
@@ -310,7 +310,7 @@ function renderQuiz(){
    <div class="qactions">${S.q.done?`<button class="btn" id="nextQ">다음 문제</button>`:`<button class="btn ghost" id="nextQ">건너뛰기</button>`}${S.q.done&&q.go?`<button class="btn ghost" data-go="${h(q.go)}">도식에서 보기</button>`:""}</div></div>`;
   $("#v-quiz").innerHTML=`<div class="pw-head"><div class="eyebrow" style="color:var(--accent)">퀴즈</div><h2>대사 경로 자가 테스트</h2><p class="sum">문제는 도식 데이터에서 자동으로 만들어지는 유형(반응·산물·위치·조절자·상태)과 강의 핵심 개념 문제로 섞여 나옵니다. 틀린 문제는 오답 노트에 쌓입니다.</p></div>
   <div class="quiz-layout"><div style="display:grid;gap:14px;min-width:0">
-   <div class="panel qsettings"><div class="row"><span class="lab">챕터</span>${[22,23,24,25].map(c=>`<button class="toggle" data-qch="${c}" aria-pressed="${S.q.chs.has(c)}">Ch.${c}</button>`).join("")}</div>
+   <div class="panel qsettings"><div class="row"><span class="lab">챕터</span>${CHS.map(c=>`<button class="toggle" data-qch="${c}" aria-pressed="${S.q.chs.has(c)}">Ch.${c}</button>`).join("")}</div>
    <div class="row"><span class="lab">유형</span>${Object.keys(QTYPES).map(t=>`<button class="toggle" data-qt="${t}" aria-pressed="${S.q.types.has(t)}">${h(QTYPES[t])}</button>`).join("")}</div></div>
    ${card}</div>
    <aside style="display:grid;gap:14px"><div class="panel"><h3>점수</h3><div class="score"><div><b>${sc.c}/${sc.t}</b><span>정답</span></div><div><b>${sc.streak}</b><span>연속</span></div><div><b>${sc.best}</b><span>최고 연속</span></div></div>

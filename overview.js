@@ -1,5 +1,5 @@
 /* ================= 전체 지도 (overview map) ================= */
-const OV_W = 2400, OV_H = 2960;
+const OV_W = 2400, OV_H = 3760;
 /* regions: [title, pid to open, x, y, w, h, chapter] */
 const OV_REG = [
  ["Pentose phosphate pathway","ppp",30,90,490,500,22],
@@ -22,7 +22,11 @@ const OV_REG = [
  ["Pyruvate family · Ala Val Leu Ile","aasyn",810,2030,380,900,25],
  ["3-PG family · Ser Gly Cys","aasyn",1200,2030,380,900,25],
  ["방향족 · Phe Tyr Trp","aasyn",1590,2030,420,900,25],
- ["Histidine","aasyn",2020,2030,350,900,25]
+ ["Histidine","aasyn",2020,2030,350,900,25],
+ ["Purine de novo 합성 → IMP → AMP · GMP","purine",30,2980,800,760,26],
+ ["Purine 분해 · salvage → uric acid","purdeg",840,2980,600,760,26],
+ ["Pyrimidine 합성 · 분해","pyrsyn",1450,2980,550,760,26],
+ ["dNTP · dTMP (DNA 재료)","dntp",2010,2980,360,760,26]
 ];
 /* nodes: id: [label, x, y, loc, opts{m: match name, d: duplicate reference}] */
 const TC = (deg) => [Math.round(1240 + 165 * Math.cos(deg * Math.PI / 180)), Math.round(1215 + 165 * Math.sin(deg * Math.PI / 180))];
@@ -102,7 +106,22 @@ const OV_N = {
  b_anth:["Anthranilate",1910,2630,"cyto"], b_igp:["Indole-3-glycerol-P",1910,2740,"cyto"], b_trp:["Tryptophan",1910,2870,"cyto"],
  b_r5p:["Ribose-5-P (PPP)",2195,2110,"cyto",{m:"Ribose-5-P",d:1}], b_prpp:["PRPP",2195,2200,"cyto"],
  b_prat:["Phosphoribosyl-ATP",2195,2300,"cyto"], b_aicar:["AICAR → purine",2095,2420,"cyto",{m:"AICAR"}],
- b_igph:["Imidazole glycerol-P",2270,2420,"cyto"], b_hol:["Histidinol",2270,2540,"cyto"], b_his:["Histidine",2270,2660,"cyto"]
+ b_igph:["Imidazole glycerol-P",2270,2420,"cyto"], b_hol:["Histidinol",2270,2540,"cyto"], b_his:["Histidine",2270,2660,"cyto"],
+ /* Ch.26 nucleotide */
+ n_r5p:["Ribose-5-P (PPP)",150,3060,"cyto",{m:"Ribose-5-P",d:1}], n_prpp:["PRPP",150,3155,"cyto"], n_pra:["5-P-Ribosyl-β-amine",150,3250,"cyto",{m:"5-Phosphoribosyl-β-amine"}],
+ n_gar:["GAR",150,3345,"cyto"], n_fgar:["FGAR",150,3440,"cyto"], n_fgam:["FGAM",150,3535,"cyto"], n_air:["AIR",150,3630,"cyto"],
+ n_cair:["CAIR",400,3630,"cyto"], n_saicar:["SAICAR",400,3535,"cyto"], n_aicar:["AICAR",400,3440,"cyto"], n_faicar:["FAICAR",400,3345,"cyto"], n_imp:["IMP",400,3250,"cyto"],
+ n_samp:["Adenylosuccinate",650,3155,"cyto"], n_amp:["AMP",650,3060,"cyto"], n_xmp:["XMP",650,3345,"cyto"], n_gmp:["GMP",650,3440,"cyto"], n_gtp:["GDP · GTP",650,3535,"cyto",{m:"GTP"}],
+ n_nmp:["AMP · IMP · GMP",1140,3060,"cyto",{m:"AMP",d:1}], n_ado:["Adenosine",930,3160,"cyto"], n_ino:["Inosine",1140,3160,"cyto"], n_guo:["Guanosine",1340,3160,"cyto"],
+ n_hyp:["Hypoxanthine",1140,3270,"cyto"], n_gua:["Guanine",1340,3270,"cyto"], n_simp:["IMP (salvage)",950,3270,"cyto",{m:"IMP"}], n_sgmp:["GMP (salvage)",1340,3390,"cyto",{m:"GMP"}],
+ n_xan:["Xanthine",1140,3390,"cyto"], n_ua:["Uric acid → 소변 (gout)",1140,3510,"cyto",{m:"Uric acid"}],
+ n_hco:["HCO₃⁻ + Gln + 2 ATP",1580,3060,"cyto",{m:"Glutamine"}], n_cp:["Carbamoyl-P (cytosol)",1580,3150,"cyto",{m:"Carbamoyl-P"}], n_ca:["Carbamoyl-aspartate",1580,3240,"cyto"],
+ n_dho:["Dihydroorotate",1580,3330,"cyto"], n_oro:["Orotate",1580,3420,"cyto"], n_omp:["OMP",1580,3510,"cyto"], n_ump:["UMP",1580,3600,"cyto"],
+ n_udp:["UDP",1760,3600,"cyto"], n_utp:["UTP",1760,3510,"cyto"], n_ctp:["CTP",1760,3420,"cyto"],
+ n_cu:["Cytosine · Uracil",1880,3080,"cyto"], n_bala:["β-Alanine + NH₄⁺ + CO₂",1880,3170,"cyto",{m:"β-Alanine"}], n_thy:["Thymine",1880,3270,"cyto"], n_baib:["β-Aminoisobutyrate",1880,3360,"cyto"],
+ n_ndp:["NDP (ADP·GDP·CDP·UDP)",2190,3060,"cyto",{m:"NDP (ADP · GDP · CDP · UDP)"}], n_dndp:["dNDP → dNTP (DNA)",2190,3160,"cyto",{m:"dNDP"}],
+ n_dudp:["dUDP",2090,3260,"cyto"], n_dcdp:["dCDP",2290,3260,"cyto"], n_dump:["dUMP",2190,3380,"cyto"], n_dtmp:["dTMP",2190,3480,"cyto"], n_dttp:["dTTP (DNA)",2075,3580,"cyto",{m:"dTTP"}],
+ n_ch2:["CH₂-THF",2320,3430,"cyto",{m:"N⁵,N¹⁰-Methylene-THF"}], n_dhf:["DHF",2320,3570,"cyto",{m:"Dihydrofolate"}], n_thf:["THF",2190,3660,"cyto",{m:"Tetrahydrofolate"}]
 };
 /* edges: [from, to, enzymeId|null, label|null, pathway tags, opts{c: curve offset, rev, lo:[dx,dy]}] */
 const OV_E = [
@@ -174,7 +193,23 @@ const OV_E = [
  ["b_anth","b_igp",null,"+PRPP · 3단계","aasyn"],["b_igp","b_trp","trps","Trp synthase (+Ser)","aasyn"],
  ["b_r5p","b_prpp",null,"PRPP synthetase","aasyn"],["b_prpp","b_prat","atppr","ATP-PRT (+ATP)","aasyn"],
  ["b_prat","b_igph",null,"4단계 (+Gln)","aasyn"],["b_prat","b_aicar",null,"","aasyn"],["b_igph","b_hol",null,"탈수 · AT · 탈인산","aasyn"],
- ["b_hol","b_his",null,"histidinol DH","aasyn"]
+ ["b_hol","b_his",null,"histidinol DH","aasyn"],
+ /* Ch.26 nucleotide */
+ ["n_r5p","n_prpp","prs","PRPP synthetase","purine"],["n_prpp","n_pra","ppat","Gln:PRPP AT","purine"],["n_pra","n_gar","garsyn","GAR synthetase (+Gly)","purine"],
+ ["n_gar","n_fgar","gart","GAR Tfase (N¹⁰-CHO-THF)","purine"],["n_fgar","n_fgam","fgams","FGAM synthetase (+Gln)","purine"],["n_fgam","n_air","airs","AIR synthetase","purine"],
+ ["n_air","n_cair","airc","AIR carboxylase (+CO₂)","purine"],["n_cair","n_saicar","saicars","SAICAR synthetase (+Asp)","purine"],["n_saicar","n_aicar","adsl","ADSL (−fumarate)","purine"],
+ ["n_aicar","n_faicar","aicart","AICAR Tfase (N¹⁰-CHO-THF)","purine"],["n_faicar","n_imp","impch","IMP cyclohydrolase","purine"],
+ ["n_imp","n_samp","adss","ADSS (+Asp, GTP)","purine"],["n_samp","n_amp","adsl","ADSL","purine"],["n_imp","n_xmp","impdh","IMPDH","purine"],["n_xmp","n_gmp","gmps","GMP synthetase (+Gln, ATP)","purine"],
+ ["n_gmp","n_gtp","ndpk","NMPK · NDPK","purine"],
+ ["n_nmp","n_ado","ntase","5'-nucleotidase","purdeg"],["n_nmp","n_ino","ntase","","purdeg"],["n_nmp","n_guo","ntase","","purdeg"],["n_ado","n_ino","ada","ADA","purdeg"],
+ ["n_ino","n_hyp","pnp","PNP (+Pi)","purdeg"],["n_guo","n_gua","pnp","PNP","purdeg"],["n_hyp","n_xan","xo","XO","purdeg"],["n_gua","n_xan","gda","guanine deaminase","purdeg"],
+ ["n_xan","n_ua","xo","XO","purdeg"],["n_hyp","n_simp","hgprt","HGPRT (+PRPP)","purdeg"],["n_gua","n_sgmp","hgprt","HGPRT","purdeg"],
+ ["n_hco","n_cp","cps2","CPS-II","pyrsyn"],["n_cp","n_ca","atcase","ATCase (+Asp)","pyrsyn"],["n_ca","n_dho","dhoase","DHOase","pyrsyn"],["n_dho","n_oro","dhodh","DHODH (mito 막)","pyrsyn",{cross:1}],
+ ["n_oro","n_omp","oprt","OPRTase (+PRPP)","pyrsyn"],["n_omp","n_ump","odc","OMP decarboxylase","pyrsyn"],["n_ump","n_udp","nmpk","NMPK","pyrsyn"],["n_udp","n_utp","ndpk","NDPK","pyrsyn"],
+ ["n_utp","n_ctp","ctps","CTP synthetase (+Gln)","pyrsyn"],["n_cu","n_bala","pyrdeg","DPD → … (3단계)","pyrsyn"],["n_thy","n_baib","pyrdeg","DPD → …","pyrsyn"],
+ ["n_ndp","n_dndp","rnr","RNR","dntp"],["n_dndp","n_dudp",null,"","dntp"],["n_dndp","n_dcdp",null,"","dntp"],
+ ["n_dudp","n_dump","dutpase","dUTPase","dntp"],["n_dcdp","n_dump","dcmpd","dCMP deaminase","dntp"],["n_dump","n_dtmp","ts","TS","dntp"],["n_dtmp","n_dttp","nmpk","NMPK · NDPK","dntp"],
+ ["n_ch2","n_dhf","ts","","dntp"],["n_dhf","n_thf","dhfr","DHFR (NADPH)","dntp"],["n_thf","n_ch2","shmt","SHMT (Ser)","dntp"]
 ];
 /* feedback 억제 (⊣) 태그: [억제받는 반응 "from>to", 억제자, 쪽(1 오른쪽 / -1 왼쪽)] */
 const OV_INH = [
@@ -183,7 +218,11 @@ const OV_INH = [
  ["b_pyr>b_al","Val",1],["b_kiv>b_ipm","Leu",1],["b_thr2>b_kb","Ile",1],
  ["b_3pg>b_php","Ser",1],["b_ser>b_oas","Cys",1],
  ["b_pe4>b_dahp","Phe·Tyr·Trp",1],["b_chor>b_prep","Phe·Tyr",-1],["b_chor>b_anth","Trp",1],
- ["b_prpp>b_prat","His",1]
+ ["b_prpp>b_prat","His",1],
+ ["n_r5p>n_prpp","ADP·GDP",1],["n_prpp>n_pra","AMP·GMP 계열",1],["n_prpp>n_pra","PRPP",-1,"+"],["n_imp>n_samp","AMP",-1],["n_imp>n_xmp","GMP",1],
+ ["n_hyp>n_xan","Allopurinol",-1],
+ ["n_hco>n_cp","UDP·UTP",1],["n_hco>n_cp","ATP·PRPP",-1,"+"],["n_cp>n_ca","CTP (E. coli)",1],
+ ["n_ndp>n_dndp","dATP",1],["n_ndp>n_dndp","ATP",-1,"+"],["n_dcdp>n_dump","dTTP",1]
 ];
 
 /* short enzyme labels used on the map (cards keep full names) */
@@ -192,7 +231,8 @@ const OV_SHORT={hk:"HK",pgi:"PGI",pfk1:"PFK-1",aldolase:"aldolase",gapdh:"GAPDH"
  tk:"TKT",ta:"TAL",pgm_g:"PGM",ugp:"UGP",gs:"GS",pdh:"PDH",cs:"CS",thiolase:"thiolase",hmgcs_m:"HMGCS",hmgcl:"HMG-CoA lyase",bdh:"β-HBDH",
  acs:"ACS",cpt1:"CPT-1",cpt2:"CPT-2",acad:"ACAD",ech:"ECH",hadh:"HADH",eci:"isomerase",decr:"DECR",acc:"ACC",lipin:"lipin",dgat:"DGAT",
  cds:"CDS",pis:"PIS",sms:"SMS",hmgcs_c:"HMGCS",hmgr:"HMGR",acat:"ACAT",cyp7a1:"7α-OHase",desmolase:"desmolase",nase:"nitrogenase",
- nr:"NR",nir:"NiR",gdh:"GDH",gs_n:"GS",gogat:"GOGAT",cps1:"CPS-I",otc:"OTC",ass:"ASS",asl:"ASL",arg1:"arginase",phgdh:"PHGDH",atppr:"ATP-PRT",ggk:"γ-Glu kinase",shmt:"SHMT",cbs:"CBS",cse:"CSE"};
+ nr:"NR",nir:"NiR",gdh:"GDH",gs_n:"GS",gogat:"GOGAT",cps1:"CPS-I",otc:"OTC",ass:"ASS",asl:"ASL",arg1:"arginase",phgdh:"PHGDH",atppr:"ATP-PRT",ggk:"γ-Glu kinase",shmt:"SHMT",cbs:"CBS",cse:"CSE",
+ prs:"PRPP synthetase",ppat:"Gln:PRPP AT",ntase:"5'-nucleotidase",pnp:"PNP",xo:"XO",hgprt:"HGPRT",cps2:"CPS-II",atcase:"ATCase",dhodh:"DHODH",rnr:"RNR",ts:"TS",dhfr:"DHFR"};
 /* ---------- geometry & render ---------- */
 const ovState = { vb: { x: 0, y: 0, w: OV_W, h: OV_H }, focus: "", built: false };
 function ovTextW(t, size) { let w = 0; for (const ch of String(t)) w += /[ㄱ-힣]/.test(ch) ? size * 0.98 : /[A-Z0-9]/.test(ch) ? size * 0.64 : size * 0.56; return w; }
@@ -274,9 +314,9 @@ function ovSvg() {
   });
   let inh = "";
   OV_INH.forEach(r => {
-    const t = pills[r[0]]; if (!t) return; const lab = "⊣ " + r[1], bw = ovTextW(lab, 11) + 14, x = t.x + r[2] * (t.w / 2 + 4 + bw / 2);
-    const enz = (OV_E.find(e => e[0] + ">" + e[1] === r[0]) || [])[2];
-    inh += `<g class="ov-inh" data-p="aasyn __inh${enz && E[enz] && E[enz].key ? " __key" : ""}"${enz ? ` data-enz="${h(enz)}" role="button" tabindex="0"` : ""}><title>${h(r[1])} → ${h(enz ? (OV_SHORT[enz] || enzName(enz)) : "")} feedback 억제</title><rect x="${(x - bw / 2).toFixed(1)}" y="${(t.y - 9).toFixed(1)}" width="${bw.toFixed(1)}" height="18" rx="9"/><text x="${x.toFixed(1)}" y="${(t.y + 4).toFixed(1)}">${h(lab)}</text></g>`;
+    const t = pills[r[0]]; if (!t) return; const act = r[3] === "+", lab = (act ? "⊕ " : "⊣ ") + r[1], bw = ovTextW(lab, 11) + 14, x = t.x + r[2] * (t.w / 2 + 4 + bw / 2);
+    const ed = OV_E.find(e => e[0] + ">" + e[1] === r[0]) || [], enz = ed[2];
+    inh += `<g class="ov-inh${act ? " act" : ""}" data-p="${h(ed[4] || "")} __inh${enz && E[enz] && E[enz].key ? " __key" : ""}"${enz ? ` data-enz="${h(enz)}" role="button" tabindex="0"` : ""}><title>${h(r[1])} → ${h(enz ? (OV_SHORT[enz] || enzName(enz)) : "")} ${act ? "활성화" : "억제"}</title><rect x="${(x - bw / 2).toFixed(1)}" y="${(t.y - 9).toFixed(1)}" width="${bw.toFixed(1)}" height="18" rx="9"/><text x="${x.toFixed(1)}" y="${(t.y + 4).toFixed(1)}">${h(lab)}</text></g>`;
   });
   Object.keys(OV_N).forEach(id => {
     const n = OV_N[id], b = ovBox(id), o = n[4] || {};
@@ -286,7 +326,7 @@ function ovSvg() {
    <defs><marker id="ovArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
    <marker id="ovArrS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
    <rect x="0" y="0" width="${OV_W}" height="${OV_H}" style="fill:var(--surface)"/>
-   <text x="30" y="58" class="ov-title">전체 대사 지도 · Ch.22–25</text>
+   <text x="30" y="58" class="ov-title">전체 대사 지도 · Ch.22–26</text>
    ${reg}<g>${edges}</g><g>${labels}</g><g>${inh}</g><g>${nodes}</g></svg>`;
 }
 function ovApplyVB() { const s = $("#ovSvg"); if (s) { const v = ovState.vb; s.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); } }
@@ -320,10 +360,10 @@ function renderOverview() {
   const el = $("#v-overview");
   const pids = Array.from(new Set(OV_E.map(e => (e[4] || "").split(" ")).flat().filter(Boolean)));
   el.innerHTML = `<div class="ov-bar">
-    <div class="ov-ctl"><label for="ovFocus" class="sr">강조할 경로</label><select id="ovFocus"><option value="">경로 강조: 전체</option><option value="__key">◆ 핵심 단계만 (rate-limiting · committed · 비가역)</option><option value="__drug">약물 · 질환 관련 효소만</option><optgroup label="세포 내 위치">${OV_LOCS.map(l => `<option value="@${l[0]}">${h(l[1])}</option>`).join("")}</optgroup>${[22, 23, 24, 25].map(c => `<optgroup label="${h(CH[c])}">${P.filter(p => p.ch === c && pids.indexOf(p.id) >= 0).map(p => `<option value="${p.id}">${h(p.short)}</option>`).join("")}</optgroup>`).join("")}</select>
+    <div class="ov-ctl"><label for="ovFocus" class="sr">강조할 경로</label><select id="ovFocus"><option value="">경로 강조: 전체</option><option value="__key">◆ 핵심 단계만 (rate-limiting · committed · 비가역)</option><option value="__drug">약물 · 질환 관련 효소만</option><optgroup label="세포 내 위치">${OV_LOCS.map(l => `<option value="@${l[0]}">${h(l[1])}</option>`).join("")}</optgroup>${CHS.map(c => `<optgroup label="${h(CH[c])}">${P.filter(p => p.ch === c && pids.indexOf(p.id) >= 0).map(p => `<option value="${p.id}">${h(p.short)}</option>`).join("")}</optgroup>`).join("")}</select>
     <input id="ovSearch" type="search" placeholder="분자·효소 찾기 (예: HMG-CoA, CPT-1)" autocomplete="off"></div>
     <div class="ov-ctl"><button class="toggle" id="ovLoc" aria-pressed="${!!ovState.locmode}">세포 내 위치</button><button class="toggle" id="ovIn" aria-label="확대">＋</button><button class="toggle" id="ovOut" aria-label="축소">－</button><button class="toggle" id="ovFit">전체 보기</button></div>
-    <p class="ov-hint">드래그로 이동 · 휠/핀치로 확대 · 효소(알약)·분자(상자)를 누르면 카드, 구역 제목을 누르면 상세 도식으로 이동. 점선 상자는 다른 구역 분자의 참조입니다. ◆ 표시 효소는 핵심 단계입니다 (분홍 rate-limiting · 금색 committed · 회색 비가역). 빨간 ⊣ 태그는 최종산물의 feedback 억제입니다 (아래 아미노산 생합성 구역).</p></div>
+    <p class="ov-hint">드래그로 이동 · 휠/핀치로 확대 · 효소(알약)·분자(상자)를 누르면 카드, 구역 제목을 누르면 상세 도식으로 이동. 점선 상자는 다른 구역 분자의 참조입니다. ◆ 표시 효소는 핵심 단계입니다 (분홍 rate-limiting · 금색 committed · 회색 비가역). 빨간 ⊣ 태그는 억제(주로 최종산물 feedback), 초록 ⊕ 태그는 활성화입니다 (아미노산 · nucleotide 구역).</p></div>
    <div class="ov-layout"><div class="ov-wrap" id="ovWrap">${ovSvg()}</div><aside class="detail" id="ovDetail" aria-live="polite"></aside></div>`;
   $("#ovFocus").value = ovState.focus;
   if (!ovState.built) { ovState.built = true; if (isPhone()) ovCenterOn(860, 640, 720); else ovFit(); } else ovApplyVB(); ovHighlight(); renderDetail(); ovBind();
