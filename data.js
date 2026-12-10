@@ -41,7 +41,7 @@ fbpase1:{n:"Fructose-1,6-bisphosphatase",ab:"FBPase-1",ch:22,loc:"cyto",rx:"Fruc
  st:{fed:["-","F-2,6-BP↑ (PFK-2 활성) → 강하게 억제"],fast:["+","PKA → F-2,6-BP↓ → 억제 해제"],exer:["+","간: glucagon/epinephrine로 F-2,6-BP↓"],metf:["-","AMP↑ → allosteric 억제 + AMPK"],t1d:["+","F-2,6-BP 낮음 → GNG 과활성"]},
  x:"PFK-1과 정확히 반대 조절 (reciprocal). Metformin의 핵심 표적 반응.",cl:"Metformin: AMP↑ → FBPase-1 억제 → 간 glucose 생산↓."},
 g6pase:{n:"Glucose-6-phosphatase",ab:"G6Pase",ch:22,loc:"er",rx:"Glucose-6-P + H₂O → Glucose + Pi",
- mech:"ER lumen에서 작동. T1이 G-6-P를 ER로 들이고, 가수분해 후 T2(glucose)·T3(Pi)가 cytosol로 내보낸 뒤 GLUT2로 혈액에 방출.",
+ mech:"ER lumen에서 작동. T1이 G-6-P를 ER로 들이고, 가수분해 후 T3(glucose)·T2(Pi)가 cytosol로 내보낸 뒤 GLUT2로 혈액에 방출.",
  reg:[["o","Glucose-6-P","substrate-level control (allosteric 아님)"]],
  st:{fed:["-","기질·혈당 상태상 방출 감소"],fast:["+","간 glucose 방출"],exer:["+","간 glycogenolysis 산물 방출"],metf:["-","간 glucose 생산↓"],t1d:["+","간 glucose 과잉 방출"]},
  x:"Liver·kidney에만 존재 → muscle·brain은 GNG 불가, 근육 glycogen은 혈당에 직접 기여하지 못함."},
