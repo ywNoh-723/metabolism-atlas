@@ -1,6 +1,6 @@
 # 대사 경로 아틀라스
 
-생화학2 (Ch.22 Gluconeogenesis·Glycogen·PPP, Ch.23 Lipid catabolism, Ch.24 Lipid biosynthesis, Ch.25 Amino acid metabolism)
+생화학2 (Ch.17 Overview, Ch.18 Glycolysis, Ch.19 TCA cycle, Ch.20 ETC·OxPhos, Ch.21 Photosynthesis, Ch.22 Gluconeogenesis·Glycogen·PPP, Ch.23 Lipid catabolism, Ch.24 Lipid biosynthesis, Ch.25 Amino acid metabolism, Ch.26 Nucleotide metabolism)
 대사 경로를 효소·기질·산물·조절자 단위로 학습하는 웹/모바일 앱(PWA).
 
 - 경로 도식: 반응 사슬, 효소 카드(반응식·cofactor·기전·조절자·상태별 반응·약물/질환)

@@ -126,7 +126,7 @@ function renderDetail(){
   const el=detailEl();if(!el)return;const p=PBY[S.pid];
   if(S.sel&&S.sel.t==="cell"){el.innerHTML=ovCellPanel();return;}
   if(!S.sel&&S.view==="overview"){
-    el.innerHTML=`<div class="eyebrow" style="color:var(--accent)">전체 지도</div><h3>Ch.22–26 대사의 연결</h3><p class="sub">효소(알약)나 분자(상자)를 누르면 여기에 카드가 열립니다. 구역 제목을 누르면 그 경로의 상세 도식으로 이동합니다.</p>
+    el.innerHTML=`<div class="eyebrow" style="color:var(--accent)">전체 지도</div><h3>Ch.17–26 대사의 연결</h3><p class="sub">효소(알약)나 분자(상자)를 누르면 여기에 카드가 열립니다. 구역 제목을 누르면 그 경로의 상세 도식으로 이동합니다.</p>
     <div class="dsec"><h5>읽는 법</h5><p class="empty-hint">화살표는 반응 방향, 양쪽 화살표는 가역 반응입니다. 상자 색은 세포 내 위치, 구역 테두리 색은 챕터(주황 22 · 분홍 23 · 파랑 24 · 초록 25)를 뜻합니다. 점선 상자는 다른 구역에 있는 분자를 다시 그려 둔 참조입니다.</p></div>
     <div class="dsec"><h5>추천 따라가기</h5><ul class="cascade" style="padding-left:18px"><li>Acetyl-CoA를 찾아 TCA · ketone · FA 합성 · cholesterol로 갈라지는 길 보기</li><li>"경로 강조"에서 Gluconeogenesis를 골라 우회 효소 4개 확인</li><li>상단 "대사 상태"를 공복으로 바꿔 켜지는(초록) 효소와 꺼지는(빨강) 효소 비교</li><li>Propionyl-CoA에서 홀수 사슬 지방산과 Val·Ile·Met 분해가 만나는 지점 보기</li></ul></div>`;
     return;

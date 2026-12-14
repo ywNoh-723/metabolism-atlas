@@ -1,6 +1,6 @@
 /* ================= 약물 · 질환 ================= */
 const DS = { cat: "all", q: "", hl: "" };
-const KIND_LAB = { drug: "약물", modulator: "조절 물질", disease: "질환" };
+const KIND_LAB = { drug: "약물", modulator: "조절 물질", disease: "질환", toxin: "독성 · 억제제", tracer: "진단 추적자" };
 function drugMatches(d) {
   if (DS.cat !== "all" && d.cat !== DS.cat) return false;
   if (!DS.q) return true;

@@ -1,7 +1,7 @@
 "use strict";
 const LOC={cyto:"Cytosol",mito:"Mitochondrial matrix",mem:"Mitochondrial membrane",er:"ER",perox:"Peroxisome",chloro:"Chloroplast",bact:"N-fixing bacteria",blood:"Blood / 혈관",gut:"Intestine",lyso:"Lysosome / endosome",sig:"Signaling"};
-const CH={22:"Ch.22 Gluconeogenesis · Glycogen · PPP",23:"Ch.23 Lipid catabolism",24:"Ch.24 Lipid biosynthesis",25:"Ch.25 Amino acid metabolism",26:"Ch.26 Nucleotide metabolism"};
-const CHS=[22,23,24,25,26];
+const CH={17:"Ch.17 Overview of metabolism",18:"Ch.18 Glycolysis",19:"Ch.19 TCA cycle",20:"Ch.20 Electron transport · Oxidative phosphorylation",21:"Ch.21 Photosynthesis",22:"Ch.22 Gluconeogenesis · Glycogen · PPP",23:"Ch.23 Lipid catabolism",24:"Ch.24 Lipid biosynthesis",25:"Ch.25 Amino acid metabolism",26:"Ch.26 Nucleotide metabolism"};
+const CHS=[17,18,19,20,21,22,23,24,25,26];
 const STATES=[
  {id:"none",lab:"기준 (조절 표시 없음)"},
  {id:"fed",lab:"식후 · Insulin↑",short:"식후",desc:"혈당↑ → insulin 분비. 저장(glycogen·지방) 방향."},
@@ -1300,7 +1300,7 @@ const KTAG={rl:["Rate-limiting","k-rl","전체 flux를 결정하는 가장 느�
         antibody 항체 차단 / transport 수송 억제 / allosteric allosteric 억제 / indirect 간접(다중 기전) / defect 효소 결손
    src: 강의 = 강의 슬라이드, 교재 = 교재 일반지식으로 보충 */
 const ACT={competitive:["경쟁적 억제","a-inh"],covalent:["비가역 공유결합 억제","a-cov"],reversible:["가역 억제","a-inh"],agonist:["수용체 작용제","a-ago"],antibody:["단일클론 항체","a-ab"],transport:["수송 억제","a-inh"],allosteric:["Allosteric 억제","a-inh"],indirect:["간접 · 다중 기전","a-ind"],defect:["효소 결손","a-def"]};
-const DCAT={glu:"혈당 · 당뇨",lip:"지질 · 콜레스테롤",inf:"염증 · 진통",exp:"실험적 억제제 · 조절 물질",agr:"제초제 (식물·미생물 아미노산 합성)",nuc:"항암 · 항균 · 통풍 (nucleotide 대사)",gen:"유전 대사 질환"};
+const DCAT={glu:"혈당 · 당뇨",lip:"지질 · 콜레스테롤",inf:"염증 · 진통",exp:"실험적 억제제 · 조절 물질",agr:"제초제 (식물·미생물 아미노산 합성)",nuc:"항암 · 항균 · 통풍 (nucleotide 대사)",tox:"에너지 대사 독성 물질 · 억제제 · 진단 (Ch.18–20)",gen:"유전 대사 질환"};
 const DRUGS=[
 {id:"metformin",n:"Metformin",cat:"glu",kind:"drug",ch:22,act:"indirect",use:"Type 2 diabetes (insulin resistance)",src:"강의",
  targets:[["cx1","억제"],["ampd","억제"],["ampk","간접 활성"],["fbpase1","간접 억제 (AMP↑)"],["pc2","GLP-1 분비↑"]],
@@ -1418,4 +1418,575 @@ const DRUGS=[
  targets:[["ada","결손"],["rnr","dATP 축적으로 억제"]],chain:["Adenosine deaminase 결손","dAdenosine → dATP 축적","⊣ Ribonucleotide reductase (A site)","림프구 DNA 합성 불가"],
  mech:"PNP가 (deoxy)adenosine을 못 쓰므로 ADA가 없으면 dATP가 쌓이고, dATP가 RNR를 끈다 (RNR 조절은 강의 내용).",effect:"T·B 림프구 결핍 → 중증 복합 면역결핍.",pid:"dntp"}
 ];
+/* ===== 중간고사 범위 Ch.17–21 (강의 슬라이드 기준, 표시된 곳만 교재 일반지식) ===== */
+/* 기존 Ch.22에 함께 있던 glycolysis 효소를 Ch.18로 옮기고 강의 내용으로 보강 */
+Object.assign(E.hk,{n:"Hexokinase (I–III) / Glucokinase (IV)",ab:"Hexokinase / Glucokinase",ch:18,
+ mech:"Glycolysis step 1 · 첫 priming 반응 (ATP 소모). 인산화된 G-6-P는 음전하 때문에 plasma membrane을 지나지 못해 세포 안에 갇히고, 세포 안 glucose 농도가 낮게 유지되어 GLUT를 통한 facilitated diffusion이 계속된다. Hexokinase I–III(뇌·골격근)은 glucose Km 0.1 mM라 혈당 4 mM에서 늘 활성. Glucokinase(IV, 간·췌장)는 Km 5 mM라 glucose가 풍부할 때만 켜진다. ΔG가 크게 음수지만 rate-limiting도 committed step도 아니다 (G-6-P는 glycogen·PPP로도 간다).",
+ reg:[["-","Glucose-6-P","allosteric (product) inhibitor — hexokinase (강의)"]],
+ x:"간 glucokinase는 식후 glycogen 저장에 중요. 췌장 β-cell에서는 glucose sensor: glycolysis → ATP/ADP↑ → ATP-dependent K⁺ channel 닫힘 → voltage-gated Ca²⁺ channel 열림 → insulin 분비 (강의). Fructose·mannose·galactose도 인산화하지만 Km이 다르다. 2-[¹⁸F]FDG도 기질 → PET. GNG에서는 G6Pase가 우회 (Ch.22)."});
+Object.assign(E.pgi,{ch:18,rx:"Glucose-6-P ⇌ Fructose-6-P",
+ mech:"Aldose → ketose 이성질화. Pyranose 고리 열림 → 염기성 잔기가 H⁺를 떼어 enediol 중간체 → 이중결합에 H⁺ 첨가 후 furanose 고리 닫힘 (강의 Fig. 18.8). 이유: 다음 단계의 C-1 인산화는 hemiacetal -OH보다 1차 -OH에서 쉽고, C-3가 aldolase 절단에 맞게 활성화된다. ΔG ≈ 0이라 가역 (GNG와 공유)."});
+Object.assign(E.pfk1,{ch:18,
+ mech:"두 번째 priming 반응. 강의: glycolysis의 committed step이자 rate-limiting step — 'valve'. ATP 결합 자리가 둘: 높은 친화도의 기질 자리와 낮은 친화도의 조절 자리. ATP가 많으면 cooperative(sigmoid)해지고 F-6-P Km이 오른다. AMP는 에너지 부족의 지표(ATP 가수분해로 상대적으로 증가). F-2,6-BP는 F-6-P 친화도를 높이고 ATP 억제를 되돌린다 (강의 Fig. 18.9–18.11). GNG의 FBPase-1과 reciprocal (Ch.22).",
+ reg:[["+","AMP","allosteric activator (에너지 부족 지표)"],["+","Fructose-2,6-BP","allosteric activator (ATP 억제를 해제)"],["-","ATP","allosteric inhibitor (기질이자 억제자)"],["-","Citrate","allosteric inhibitor"]]});
+Object.assign(E.aldolase,{n:"Fructose-1,6-bisphosphate aldolase",ab:"Aldolase",ch:18,rx:"Fructose-1,6-BP ⇌ DHAP + Glyceraldehyde-3-P",
+ mech:"C6 → C3 두 개. 동물은 Class I: 기질 carbonyl과 active-site Lys가 Schiff base(electron sink)를 만들고 금속이 필요 없다. 세균·곰팡이(Class II)는 active-site Zn²⁺가 enolate를 안정화 (강의 Fig. 18.12). 표준 상태에서는 불리하지만 세포 내 ΔG ≈ 0 → 가역.",
+ x:"Isozyme: aldolase A(근육·신장·지방), B(간; FBP와 F-1-P를 구분 없이 자름), C(뇌) (강의). GNG(Ch.22)·Calvin cycle(Ch.21)에서는 축합 방향. Glycerol은 DHAP으로 이 지점에 합류 (Ch.23)."});
+Object.assign(E.gapdh,{ch:18,rx:"Glyceraldehyde-3-P + NAD⁺ + Pi ⇌ 1,3-BPG + NADH + H⁺",
+ mech:"Aldehyde → carboxylic acid 산화의 큰 에너지를 acyl-phosphate(1,3-BPG)와 NADH로 저장. Cys149의 -SH가 G3P와 thiohemiacetal → hydride(H⁻)를 NAD⁺로 → thioester → Pi가 공격하는 phosphorolysis로 1,3-BPG 방출 (강의 Fig. 18.14). Nicotinamide 화학과 covalent catalysis의 대표 예.",
+ reg:[["-","Arsenate","Pi 유사체 — 기질로 쓰여 1-arseno-3-PG 생성 → PGK 우회 (강의)"]],
+ x:"GNG(Ch.22) 방향에서는 NADH를 소모 → cytosolic NADH는 malate 재산화나 lactate → pyruvate에서 공급. 식물 Calvin cycle은 NADPH를 쓰는 chloroplast isozyme (Ch.21)."});
+Object.assign(E.pgk,{ch:18,rx:"1,3-BPG + ADP ⇌ 3-Phosphoglycerate + ATP",
+ mech:"고에너지 acyl-phosphate의 phosphoryl을 ADP로 → ATP: substrate-level phosphorylation. 1단계 priming의 ATP 빚을 갚는 반응. 적혈구는 bisphosphoglycerate mutase로 이 단계를 우회해 2,3-BPG를 만든다 (강의).",
+ x:"GNG(Ch.22) 방향에서는 ATP 소모. Calvin cycle(Ch.21)에서도 3-PG → 1,3-BPG에 쓰인다."});
+Object.assign(E.pgam,{ch:18,
+ mech:"Phosphoryl을 C-3에서 C-2로 옮겨 다음 enolase 반응으로 PEP를 만들 수 있게 한다. Phospho-His 중간체 기전: Zelda Rose가 소량의 2,3-BPG가 active-site His를 먼저 인산화해야 함을 보였다 (강의 Fig. 18.17)."});
+Object.assign(E.enolase,{ch:18,
+ mech:"탈수로 PEP를 만들어 step 10의 ATP 합성을 준비. ΔG ≈ +1.8 kJ/mol로 평형 근처. 2-PG와 PEP의 '에너지 함량'은 비슷하지만, 가수분해 시 훨씬 많은 에너지를 내는 형태로 재배열한다 (강의)."});
+Object.assign(E.pk,{ch:18,
+ mech:"PEP → pyruvate + ATP. Phosphoryl 전달 뒤 enol → keto tautomerization이 자발적으로 일어나 PEP 가수분해 자유에너지의 대부분을 차지 (강의 Fig. 18.19). Glucose당 PEP 2개 → 2 ATP = glycolysis의 'payoff'. Isoform: L(간·신장·소장), R(적혈구), M1(뇌·근육), M2(증식 세포). PK-M2: tetramer는 pyruvate kinase, dimer는 PEP를 인산 공여체로 쓰는 protein kinase — SAICAR(Ch.26 purine 중간체)가 kinase 활성을 높인다 (강의). GNG에서는 PC + PEPCK로 우회.",
+ reg:[["+","Fructose-1,6-BP","allosteric (feed-forward) activator"],["+","AMP","allosteric activator (강의)"],["-","ATP","allosteric inhibitor"],["-","Acetyl-CoA","allosteric inhibitor (강의)"],["-","PKA phosphorylation (간)","인산화형은 inactive (Ch.22)"]]});
+Object.assign(E.ldh,{ch:18,
+ mech:"혐기 조건에서 pyruvate → lactate로 NADH를 산화해 GAPDH에 필요한 NAD⁺를 재생 (강의). 간에서는 lactate → pyruvate로 되돌려 GNG (Cori cycle, Ch.22). 동면하는 거북은 껍질의 무기질로 lactate를 완충한다 (강의). Warburg effect: 암세포는 O₂가 있어도 glucose를 주로 lactate로 바꾼다."});
+Object.assign(E.mdh_m,{ch:19,rx:"L-Malate + NAD⁺ ⇌ Oxaloacetate + NADH + H⁺",
+ mech:"TCA step 8. 앞 단계에서 -OH를 받은 탄소를 산화. ΔG°' = +29.7 kJ/mol로 불리해 matrix OAA 농도는 매우 낮지만, 다음 citrate synthase 반응이 크게 유리해 앞으로 끌려간다 (강의).",
+ x:"GNG(Ch.22)에서는 역방향으로 OAA를 malate로 바꿔 내보낸다. Malate–aspartate shuttle(Ch.20)에서는 matrix 쪽에서 NADH를 재생."});
+Object.assign(E.cs,{ch:19,
+ mech:"TCA step 1. Acetyl-CoA의 Cα는 산성이라 carbanion이 되고, 이 강한 nucleophile이 OAA의 carbonyl을 공격해 citryl-CoA → thioester 가수분해로 citrate (강의 Fig. 19.6). ΔG가 크게 음수라 조절 지점이며 MDH 반응을 끌어당긴다.",
+ reg:[["-","NADH","allosteric inhibitor (TCA 산물)"],["-","Succinyl-CoA","allosteric inhibitor (5단계 산물, acetyl-CoA 유사체)"],["-","ATP","inhibitor (강의 19.9)"]],
+ x:"Ch.24: mitochondrial acetyl-CoA는 막을 못 지나므로 citrate 형태로 cytosol에 내보낸다 (citrate shuttle). Glyoxylate cycle 첫 단계와 같다."});
+Object.assign(E.pdh,{n:"Pyruvate dehydrogenase complex (E1 · E2 · E3)",ab:"PDH complex",ch:19,
+ rx:"Pyruvate + CoA + NAD⁺ → Acetyl-CoA + CO₂ + NADH",co:"TPP (E1) · lipoic acid · CoA (E2) · FAD · NAD⁺ (E3)",
+ mech:"세 효소의 비공유 거대 복합체. E1 pyruvate dehydrogenase가 TPP로 탈탄산 → hydroxyethyl-TPP, E2 dihydrolipoyl transacetylase가 lipoamide(Lys에 amide 결합)로 acetyl을 받아 CoA로 넘김, E3 dihydrolipoyl dehydrogenase가 FAD → NAD⁺로 lipoamide를 재산화 (강의 Fig. 19.4). Pyruvate는 outer membrane VDAC와 inner membrane MPC(pyruvate/H⁺ symporter)로 matrix에 들어온다.",
+ reg:[["-","Acetyl-CoA · NADH","allosteric (product) inhibitor — E2 · E3"],["-","ATP · GTP","inhibitor (에너지 충분)"],["+","NAD⁺ · CoA · AMP","activator"],["-","PDK phosphorylation (E1)","covalent — 인산화형은 inactive; PDK는 NADH·acetyl-CoA가 활성화"],["+","PDP dephosphorylation","covalent — Ca²⁺·insulin이 PDP 활성화"]],
+ x:"동물에서는 비가역이라 acetyl-CoA로 glucose를 net 합성할 수 없다 (Ch.22·23). 같은 구조·기전의 α-KGDH (TCA step 4), BCKDH (Ch.25)."});
+Object.assign(E.pyr_tr,{n:"VDAC + Mitochondrial pyruvate carrier (MPC)",ab:"MPC",ch:19,rx:"Pyruvate (cytosol) → Pyruvate (matrix)",
+ mech:"Outer membrane: VDAC(porin)로 수동 확산. Inner membrane: MPC = pyruvate/H⁺ symporter (secondary active transport) (강의)."});
+Object.assign(E.pc,{x:(E.pc.x||"")+" Ch.19: 동물에서 가장 중요한 anaplerotic 반응 (강의). 췌장 β-cell은 pyruvate의 절반을 PC로 OAA로 만들어 pyruvate/malate cycle을 돌리고, 여기서 나온 NADPH가 insulin 분비 신호를 보탠다 (강의 A Deeper Look)."});
+Object.assign(E.pepck,{x:(E.pepck.x||"")+" Ch.19: CO₂ 결합은 약하고 OAA 결합은 강해 PEP 방향으로만 진행 → anaplerotic 반응이 될 수 없다 (강의)."});
+Object.assign(E.malic,{x:(E.malic.x||"")+" Ch.19: pyruvate → malate 방향은 anaplerotic 반응 (강의). Ch.21: C₄ bundle sheath에서 malate를 탈탄산해 rubisco에 CO₂를 공급 (NADP-malic enzyme)."});
+Object.assign(E.cx1,{n:"Complex I (NADH–UQ oxidoreductase, NADH dehydrogenase)",ab:"Complex I",ch:20,
+ rx:"NADH + H⁺ + UQ + 4H⁺(matrix) → NAD⁺ + UQH₂ + 4H⁺(IMS)",co:"FMN, Fe-S clusters (N series)",
+ mech:"Flavoprotein 1. 44개 이상 subunit, 약 980 kD. 전자 경로: NADH → FMN → Fe-S → UQ → Fe-S → UQ (강의). 2e⁻당 4 H⁺를 matrix에서 IMS로. 막 domain 중심축에 친수성 잔기 23개와 물 분자 약 90개가 있어 proton pumping 통로로 제안 (Sazanov).",
+ reg:[["-","Rotenone","inhibitor (식물성 살충제, 강의)"],["-","Amytal · Demerol","inhibitor (강의 그림 설명 · 교재)"],["-","Metformin","inhibitor (Ch.22)"]]});
+delete E.cx1.kind;
+Object.assign(E,{
+/* ===== Ch.18 Glycolysis ===== */
+tpi:{n:"Triose phosphate isomerase",ab:"TPI",ch:18,loc:"cyto",rx:"DHAP ⇌ Glyceraldehyde-3-P",
+ mech:"Aldolase의 두 산물이 모두 glycolysis를 계속할 수 있게 DHAP을 G3P로 바꾼다. Enediol 중간체를 거치며 효모 효소의 촉매 잔기는 Glu165 (강의 Fig. 18.13).",
+ x:"Glycerol(Ch.23)은 DHAP으로 들어와 TPI를 거쳐 합류. Calvin cycle(Ch.21)에서도 쓰인다."},
+pdc_y:{n:"Pyruvate decarboxylase (효모)",ab:"Pyruvate decarboxylase",ch:18,loc:"cyto",rx:"Pyruvate → Acetaldehyde + CO₂",co:"TPP (교재)",
+ mech:"Alcoholic fermentation 첫 단계. 효모와 일부 식물 조직에 있고 동물에는 없다 (강의 Fig. 18.21)."},
+adh:{n:"Alcohol dehydrogenase",ab:"ADH",ch:18,loc:"cyto",rx:"Acetaldehyde + NADH + H⁺ → Ethanol + NAD⁺",
+ mech:"효모 발효에서 GAPDH가 쓴 NAD⁺를 재생 (강의). 양조장의 mash 발효에서 ethanol과 CO₂가 나온다."},
+bpgm:{n:"Bisphosphoglycerate mutase",ab:"BPG mutase",ch:18,loc:"cyto",rx:"1,3-BPG + 3-PG → 2,3-BPG + 3-PG",
+ mech:"3-PG가 필요하다: 실제로는 1,3-BPG의 C-1 phosphoryl을 3-PG의 C-2로 옮기는 분자 간 전달 (강의 Fig. 18.16). PGK 단계를 우회하는 'detour'.",
+ x:"적혈구에는 2,3-BPG가 4–5 mM(다른 세포는 미량). 2,3-BPG는 deoxyhemoglobin β subunit 사이에 결합해 O₂ 친화도를 낮춤 → 조직에서 O₂ 방출↑. Fe에서 먼 자리에 붙는 allosteric effector (강의)."},
+bpgp:{n:"2,3-Bisphosphoglycerate phosphatase",ab:"2,3-BPG phosphatase",ch:18,loc:"cyto",rx:"2,3-BPG + H₂O → 3-Phosphoglycerate + Pi",
+ mech:"2,3-BPG를 3-PG로 되돌려 glycolysis에 합류. 이 우회로를 지나면 PGK의 ATP 1개를 얻지 못한다 (강의 Fig. 18.15)."},
+frk:{n:"Fructokinase (간)",ab:"Fructokinase",ch:18,loc:"cyto",rx:"Fructose + ATP → Fructose-1-P + ADP",
+ mech:"식이 fructose(설탕 = glucose + fructose)는 거의 간에서만 분해된다. PFK 반응을 거치지 않으므로 조절되지 않는 경로 → 과다 섭취 시 지방간(hepatic steatosis) (강의 Fig. 18.23a).",
+ x:"근육·신장 등 간 외 조직에서는 hexokinase가 fructose → F-6-P (glucose보다 Km 높음) (강의)."},
+aldob:{n:"Aldolase B (간, F-1-P aldolase)",ab:"Aldolase B",ch:18,loc:"cyto",rx:"Fructose-1-P → DHAP + Glyceraldehyde",
+ mech:"간에만 있는 Class I aldolase. FBP와 F-1-P를 구분하지 않는다 (A·C는 FBP 선호) (강의)."},
+trk:{n:"Triose kinase",ch:18,loc:"cyto",rx:"Glyceraldehyde + ATP → Glyceraldehyde-3-P + ADP",
+ mech:"Aldolase B가 만든 glyceraldehyde를 인산화해 glycolysis로 (강의)."},
+pmi:{n:"Phosphomannose isomerase",ch:18,loc:"cyto",rx:"Mannose-6-P ⇌ Fructose-6-P",
+ mech:"Mannose(당단백질 성분)는 hexokinase가 glucose와 비슷한 Km으로 인산화한 뒤 이 효소로 F-6-P가 된다. PFK 앞에서 들어오므로 glucose와 같은 조절을 받는다 (강의 Fig. 18.23b)."},
+galk:{n:"Galactokinase",ch:18,loc:"cyto",rx:"Galactose + ATP → Galactose-1-P + ADP",
+ mech:"Leloir pathway 첫 단계. Hexokinase도 galactose를 Gal-6-P로 만들 수 있지만 Km이 높고 Gal-6-P → F-6-P isomerase가 없다 (강의). Lactose(우유) = glucose + galactose."},
+galt:{n:"Galactose-1-P uridylyltransferase",ab:"GALT",ch:18,loc:"cyto",rx:"Galactose-1-P + UDP-glucose ⇌ UDP-galactose + Glucose-1-P",
+ mech:"Ping-pong 기전: UDP-glucose가 UMP를 효소 His에 넘기고(E-His-UMP) G-1-P가 떠난 뒤, Gal-1-P가 UMP를 받아 UDP-galactose가 된다 (강의 Fig. 18.25).",
+ x:"결손 = classic galactosemia (상염색체 열성): 백내장, 영구 신경 장애. 성인은 UDP-glucose pyrophosphorylase가 Gal-1-P + UTP → UDP-Gal을 일부 처리해 독성이 덜하다 (강의 Fig. 18.26)."},
+gale:{n:"UDP-galactose 4-epimerase",ab:"Epimerase (GALE)",ch:18,loc:"cyto",rx:"UDP-galactose ⇌ UDP-glucose",
+ mech:"C-4 입체배치를 뒤집어 UDP-glucose를 재생 → GALT가 다시 사용. 결과적으로 galactose → G-1-P → (phosphoglucomutase) G-6-P (강의 Fig. 18.24)."},
+hif:{n:"HIF-1 (hypoxia inducible factor)",ab:"HIF-1",ch:18,loc:"sig",kind:"sig",rx:"저산소 → HIF-1α 안정화 → HIF-1α/β → HRE 결합 → glycolysis 효소 유전자 발현↑",
+ mech:"O₂가 충분하면 O₂ 의존 prolyl hydroxylase(PHD)가 HIF-1α의 Pro를 hydroxylation → VHL(ubiquitin E3 ligase) 결합 → proteasome 분해. ARD1의 Lys acetylation이 VHL 결합을 돕고, FIH-1(factor-inhibiting HIF)도 고산소에서 HIF를 조절. 저산소에서는 PHD가 꺼져 HIF-1α가 안정화되고 HIF-1β와 이량체로 HRE에 붙는다 (강의 Fig. 18.28)."},
+/* ===== Ch.19 TCA ===== */
+aco:{n:"Aconitase",ch:19,loc:"mito",rx:"Citrate ⇌ cis-Aconitate ⇌ Isocitrate",co:"[4Fe-4S] cluster",
+ mech:"Citrate는 3차 알코올이라 산화가 어렵다 → 2차 -OH를 가진 isocitrate로 이성질화. [3Fe-4S](불활성)의 빈 자리에 Fe²⁺가 붙어 [4Fe-4S](활성)가 되고, 이 Fe가 citrate의 C-3 carboxyl·hydroxyl에 배위해 Lewis acid로 -OH를 좋은 이탈기로 만든다 (강의 Fig. 19.9).",
+ reg:[["-","Fluorocitrate","fluoroacetate에서 두 단계 만에 생성 → 억제 (강의)"]],
+ x:"cis-Aconitate → (aconitate decarboxylase) itaconate: 항염증 신호, SDH 억제 (강의)."},
+idh:{n:"Isocitrate dehydrogenase",ab:"IDH",ch:19,loc:"mito",rx:"Isocitrate + NAD⁺ → α-Ketoglutarate + CO₂ + NADH",
+ mech:"첫 번째 oxidative decarboxylation. C-2 알코올을 NAD⁺로 산화(hydride 제거)해 oxalosuccinate → 가운데 carboxyl을 β-decarboxylation으로 CO₂ 방출 (강의). NADH를 만들어 ETC와 연결.",
+ reg:[["-","ATP","allosteric inhibitor"],["-","NADH","inhibitor"],["+","ADP","allosteric activator"],["+","NAD⁺","activator"],["-","Lys acetylation","SIRT3 탈아세틸화가 활성화 (강의)"]],
+ x:"E. coli IDH는 bifunctional AceK의 인산화(억제)·탈인산화(활성)로 조절되고, AceK 자체가 acetylation으로 조절된다 (강의)."},
+akgdh:{n:"α-Ketoglutarate dehydrogenase complex",ab:"α-KGDH",ch:19,loc:"mito",rx:"α-Ketoglutarate + CoA + NAD⁺ → Succinyl-CoA + CO₂ + NADH",co:"TPP · lipoic acid · CoA · FAD · NAD⁺",
+ mech:"두 번째 oxidative decarboxylation. 구조·기전이 PDH complex와 거의 같고 같은 5가지 coenzyme을 쓴다 (강의).",
+ reg:[["-","NADH","inhibitor"],["-","Succinyl-CoA","inhibitor (산물)"],["+","AMP","activator"]]},
+scs:{n:"Succinyl-CoA synthetase (succinate thiokinase)",ab:"Succinyl-CoA synthetase",ch:19,loc:"mito",rx:"Succinyl-CoA + GDP + Pi ⇌ Succinate + GTP + CoA",
+ mech:"TCA의 유일한 substrate-level phosphorylation. 고에너지 thioester(CoA ester)의 가수분해 에너지로 GDP → GTP (phosphorolysis 기전). Nucleoside diphosphate kinase가 GTP를 ATP로 (강의)."},
+sdh:{n:"Succinate dehydrogenase (= Complex II, succinate–UQ oxidoreductase)",ab:"SDH (Complex II)",ch:19,loc:"mem",rx:"Succinate + UQ → Fumarate + UQH₂",
+ co:"FAD (His N-3–C-8a 공유결합), [2Fe-2S] · [4Fe-4S] · [3Fe-4S], heme b",
+ mech:"FAD가 hydride를 떼고 deprotonation해 단일결합 → trans 이중결합. NAD⁺를 환원할 만큼 발열적이지 않아 FAD를 쓴다. Inner membrane에 박힌 유일한 TCA 효소: succinate → FAD → [2Fe-2S] → [4Fe-4S] → [3Fe-4S] → UQ (강의). Complex II는 4 subunit(친수성 Fp·Ip + heme b를 가진 막 고정 subunit 2개, UQ 결합 자리)이고 H⁺를 펌프하지 않는다 (강의 Ch.20).",
+ reg:[["-","Itaconate","억제 — 항염증 신호 (강의)"],["-","Malonate","competitive inhibitor (교재)"]],
+ x:"'산화 → 수화 → 산화' 3단계 묶음(SDH → fumarase → MDH)은 β-oxidation(Ch.23)·FA 합성(Ch.24, 역방향)·아미노산 대사에서 반복된다 (강의). Succinate는 염증 유전자 발현을 켜는 신호이기도 하다."},
+fum:{n:"Fumarase (fumarate hydratase)",ab:"Fumarase",ch:19,loc:"mito",rx:"Fumarate + H₂O ⇌ L-Malate",
+ mech:"새로 생긴 이중결합에 물을 trans-addition. 정확한 기전은 확실하지 않다 (강의 Fig. 19.13).",
+ x:"Fumarate는 Cys 잔기를 succination(비가역)으로 수식하기도 한다 (강의). Urea cycle·Tyr/Phe 분해(Ch.25), purine 합성(Ch.26)에서 나온 fumarate가 여기로 합류."},
+pepc:{n:"PEP carboxylase",ab:"PEPC",ch:19,loc:"cyto",rx:"PEP + HCO₃⁻ → Oxaloacetate + Pi",
+ mech:"효모·세균·고등식물의 anaplerotic 반응. 동물에는 없다 (강의).",
+ x:"Ch.21: C₄ 식물 mesophyll과 CAM 식물(밤)에서 CO₂를 처음 붙잡는 효소. O₂와 경쟁하지 않는다."},
+icl:{n:"Isocitrate lyase",ch:19,loc:"perox",rx:"Isocitrate → Succinate + Glyoxylate",
+ mech:"Glyoxylate cycle 고유 효소. IDH·α-KGDH의 두 탈탄산을 건너뛰어 탄소를 잃지 않는다 (강의 Fig. 19.20). 식물은 glyoxysome(특수화된 peroxisome), 효모·조류는 cytoplasm에서 진행."},
+msyn:{n:"Malate synthase",ch:19,loc:"perox",rx:"Glyoxylate + Acetyl-CoA + H₂O → L-Malate + CoA",
+ mech:"두 번째 acetyl-CoA를 붙여 malate. 결과적으로 acetyl-CoA 2개 → succinate(C4) 1개 → OAA → GNG로 탄수화물 net 합성 (강의)."},
+pdk:{n:"PDH kinase (PDK)",ab:"PDK",ch:19,loc:"mito",rx:"PDH E1 + ATP → PDH E1-P (inactive) + ADP",
+ mech:"PDH complex에 붙어 E1을 인산화해 끈다 (강의 Fig. 19.19).",reg:[["+","NADH · Acetyl-CoA","allosteric activator"]]},
+pdp:{n:"PDH phosphatase (PDP)",ab:"PDP",ch:19,loc:"mito",rx:"PDH E1-P + H₂O → PDH E1 (active) + Pi",
+ mech:"인산화된 E1을 탈인산화해 다시 켠다 (강의).",reg:[["+","Ca²⁺","activator (근육 수축 신호)"],["+","Insulin","activator"]]},
+sirt3:{n:"SIRT3 (mitochondrial sirtuin)",ab:"SIRT3",ch:19,loc:"mito",kind:"sig",rx:"Acetyl-Lys (TCA 효소) + NAD⁺ → Lys + nicotinamide + O-acetyl-ADP-ribose",
+ mech:"NAD⁺ 의존 탈아세틸화 효소. Lys acetylation은 TCA 효소(특히 IDH·SDH·MDH)를 억제하고, SIRT3가 이를 제거해 활성화한다. 발현은 운동 상태에 따라 달라지고 높은 SIRT3는 수명 연장과 상관 (강의)."},
+/* ===== Ch.20 ETC · oxidative phosphorylation ===== */
+cx3:{n:"Complex III (UQ–cytochrome c oxidoreductase, cytochrome bc₁)",ab:"Complex III",ch:20,loc:"mem",
+ rx:"UQH₂ + 2 cyt c (Fe³⁺) + 2H⁺(matrix) → UQ + 2 cyt c (Fe²⁺) + 4H⁺(IMS)",co:"heme b_L · heme b_H · cyt c₁ · Rieske Fe-S",
+ mech:"Q cycle: Qp site(cytosol 쪽)에서 UQH₂ 2개가 차례로 산화 — 전자 하나는 Fe-S → cyt c₁ → cyt c, 다른 하나는 b_L → b_H → Qn site의 UQ(→ semiquinone UQ•⁻ → UQH₂). 순 결과: UQH₂ 1개 산화, cyt c 2개 환원, matrix에서 2H⁺ 흡수·IMS로 4H⁺ 방출 ('unbalanced proton pump'). 2전자 운반체 UQH₂를 1전자 운반체(heme·Fe-S)와 연결 (강의 Fig. 20.11).",
+ reg:[["-","Antimycin A","inhibitor (교재)"]]},
+cytc:{n:"Cytochrome c",ch:20,loc:"mem",kind:"tr",rx:"Complex III → cyt c (Fe²⁺) → Complex IV",
+ mech:"수용성 이동 전자 운반체. Heme이 Cys의 S 두 개로 단백질에 공유결합하고 Met의 S가 Fe에 배위. Inner membrane 바깥면에 느슨하게 붙어 Complex III에서 전자를 받아 Complex IV로 옮긴다 (강의 Fig. 20.12).",
+ x:"Apoptosis: cyt c의 peroxidase 활성이 cardiolipin을 산화해 막에서 떨어지고, outer membrane 투과화(MOMP)로 cytosol에 나와 Apaf-1의 WD40 domain에 결합 → ATP/dATP 교환 → 7량체 apoptosome → caspase 활성 (강의 Fig. 20.32–33)."},
+cx4:{n:"Complex IV (cytochrome c oxidase)",ab:"Complex IV",ch:20,loc:"mem",
+ rx:"4 cyt c (Fe²⁺) + O₂ + 8H⁺(matrix) → 4 cyt c (Fe³⁺) + 2H₂O + 4H⁺(IMS)",co:"heme a · heme a₃ · CuA (Cu 2개) · CuB",
+ mech:"O₂가 최종 전자 수용체. 전자 경로: cyt c → CuA → heme a → heme a₃/CuB → O₂ (4전자 환원). 소 효소는 13 subunit — 가장 큰 I·II·III는 mtDNA가 암호화하고 redox center와 H⁺ 통로를 가짐. D-pathway(6H⁺)와 K-pathway(2H⁺): 4개는 O₂ 환원에 쓰이고 4개는 IMS로 펌프 (강의 Fig. 20.15–20.17).",
+ reg:[["-","Cyanide · Azide · CO","heme a₃의 Fe³⁺에 단단히 결합 (강의)"]],
+ x:"Otto Warburg는 이 '호흡 효소'로 1931년 노벨상 (강의 Ch.18)."},
+atps:{n:"ATP synthase (F₁F₀)",ab:"ATP synthase",ch:20,loc:"mem",rx:"ADP + Pi + nH⁺(IMS) → ATP + H₂O + nH⁺(matrix)",
+ mech:"F₁(α₃β₃γδε)과 F₀(a·b·c-ring). Rotor = c-ring·γ·ε, stator = a·b(+ stalk). H⁺가 a subunit의 inlet half-channel → c-ring의 Asp61 → 한 바퀴 돌아 outlet half-channel로 나가며 rotor를 돌린다 (Arg210이 두 half-channel 사이). Boyer binding change: β 세 자리가 O(open)·L(loose)·T(tight)를 순환 — Walker 결정 구조에서 AMP-PNP·ADP·빈 자리 확인. ¹⁸O exchange: 결합된 ADP + Pi → ATP는 ΔG ≈ 0, 에너지가 필요한 단계는 ATP 방출 (강의).",
+ reg:[["-","Oligomycin","F₀ 억제 (F₀ 이름의 유래, 강의)"]],
+ x:"사람 c₈ ring: 8H⁺/3ATP = 2.7 H⁺/ATP (+ 수송 1 H⁺ = 3.7). 효모·세균 c₁₀, 엽록체 c₁₄ (강의). 엽록체 CF₁CF₀도 같은 원리 (Ch.21)."},
+ant:{n:"ATP–ADP translocase",ch:20,loc:"mem",kind:"tr",rx:"ATP⁴⁻(matrix) + ADP³⁻(cytosol) → ATP⁴⁻(cytosol) + ADP³⁻(matrix)",
+ mech:"막전위(matrix −, cytosol +)가 ATP 유출을 돕는다. 음전하 1개가 순 유출 = H⁺ 1개 유입과 같아 ATP 1개를 내보낼 때마다 H⁺ 1개 비용 (강의 Fig. 20.29). Cardiolipin이 supercomplex와 translocase의 결합에 필요."},
+ucp1:{n:"UCP-1 (thermogenin)",ab:"UCP-1",ch:20,loc:"mem",kind:"tr",rx:"H⁺(IMS) → H⁺(matrix) (ATP 합성 없이 열 발생)",
+ mech:"갈색 지방조직의 내인성 uncoupler. 수동적 H⁺ 통로를 만들어 기울기 에너지를 열로. 동면 동물의 열 생산, 일부 식물은 꽃차례 온도를 올리는 데 uncoupling을 쓴다 (강의)."},
+etfqo:{n:"ETF–UQ oxidoreductase (flavoprotein 3)",ab:"ETF:UQ oxidoreductase",ch:20,loc:"mem",rx:"ETF (reduced) + UQ → ETF + UQH₂",
+ mech:"Matrix의 fatty acyl-CoA dehydrogenase(β-oxidation, Ch.23)가 효소 결합 FAD로 받은 전자를 ETF(electron-transferring flavoprotein)가 받아 이 막 효소를 통해 UQ로 넘긴다 (강의 Fig. 20.7)."},
+g3pdh_m:{n:"sn-Glycerol-3-P dehydrogenase (mitochondrial, flavoprotein 4)",ab:"Mito G3PDH",ch:20,loc:"mem",rx:"Glycerol-3-P + UQ → DHAP + UQH₂",co:"FAD",
+ mech:"Inner membrane 바깥면의 FAD 효소. Glycerophosphate shuttle에서 cytosolic NADH의 전자를 Complex I 없이 UQ로 → 6 H⁺만 펌프 (강의 Fig. 20.30)."},
+mak:{n:"Malate–α-ketoglutarate antiporter",ch:20,loc:"mem",kind:"tr",rx:"Malate (cytosol) + α-KG (matrix) → Malate (matrix) + α-KG (cytosol)",
+ mech:"Malate–aspartate shuttle: 환원력(malate)을 matrix로 (강의 Fig. 20.31)."},
+gaa:{n:"Glutamate–aspartate antiporter",ch:20,loc:"mem",kind:"tr",rx:"Aspartate (matrix) + Glutamate (cytosol) → Aspartate (cytosol) + Glutamate (matrix)",
+ mech:"Malate–aspartate shuttle의 반환 경로: OAA는 막을 못 지나므로 aspartate로 바꿔 내보낸다 (강의 Fig. 20.31)."},
+/* ===== Ch.21 Photosynthesis ===== */
+psii:{n:"Photosystem II (P680)",ab:"PSII",ch:21,loc:"chloro",rx:"2H₂O + 2PQ + 4hν → O₂ + 2PQH₂ (+ 4H⁺ lumen)",co:"P680 (Chl a), pheophytin, QA, QB, Mn₄CaO₅ (OEC)",
+ mech:"Thylakoid membrane. 최대 흡수 680 nm, quinone이 최종 수용체. D1·D2 subunit이 R. viridis 반응중심의 L·M에 해당하고 QA(D2) → QB(D1)로 전자 전달. Lumen 쪽 OEC의 Mn₄CaO₅ cluster(D1의 Glu·Asp·His와 CP43의 Glu가 고정)가 물을 분해. 섬광 실험: O₂는 세 번째 섬광에서 최대, 이후 4번째마다 → 5개 산화 상태(S-state)를 돌며 매번 e⁻ 1개·H⁺ 1개를 잃는다 (강의 Fig. 21.16–21.17)."},
+pqpool:{n:"Plastoquinone pool (PQ / PQH₂)",ab:"Plastoquinone",ch:21,loc:"chloro",kind:"tr",rx:"PSII → PQH₂ → cytochrome b₆f",
+ mech:"Isoprene 9개(plastoquinone A), CoQ와 비슷한 지질성 이동 운반체 (강의 Fig. 21.13)."},
+b6f:{n:"Cytochrome b₆f complex",ab:"Cyt b₆f",ch:21,loc:"chloro",rx:"PQH₂ + 2 Plastocyanin (Cu²⁺) → PQ + 2 Plastocyanin (Cu⁺) + H⁺ 펌핑 (lumen)",
+ mech:"막관통 α-helix 26개의 큰 복합체. Mitochondrial Complex III와 직접 대응: 산화환원 에너지로 막을 가로지르는 H⁺ 기울기를 만든다 (강의)."},
+pcy:{n:"Plastocyanin",ch:21,loc:"chloro",kind:"tr",rx:"Cyt b₆f → Plastocyanin (Cu⁺) → P700⁺",
+ mech:"Lumen의 작은 Cu 단백질. Cu⁺ ⇌ Cu²⁺ 순환으로 전자를 PSI로 운반 (강의)."},
+psi:{n:"Photosystem I (P700)",ab:"PSI",ch:21,loc:"chloro",rx:"Plastocyanin (Cu⁺) + Fd (ox) + hν → Plastocyanin (Cu²⁺) + Fd (red)",co:"P700, A₀ (Chl a), A₁ (phylloquinone), Fe-S (F_X, F_A, F_B)",
+ mech:"최대 흡수 700 nm, ferredoxin이 최종 수용체 → NADPH의 환원력 공급. T. elongatus PSI는 클로버잎 모양 삼량체, 단량체당 12 subunit·127 cofactor; 기능 cofactor는 PsaA·PsaB(반응중심 heterodimer)와 PsaC(stroma 쪽)에 있다. 식물은 LHCI·LHCII와 supercomplex (강의 Fig. 21.18–21.19)."},
+fnr:{n:"Ferredoxin–NADP⁺ reductase",ab:"FNR",ch:21,loc:"chloro",rx:"2 Fd (red) + NADP⁺ + H⁺ → 2 Fd (ox) + NADPH",co:"FAD (교재)",
+ mech:"Stroma 쪽에서 NADPH 생성 (강의 overview 그림의 'NADP⁺ reductase')."},
+cfatp:{n:"CF₁CF₀-ATP synthase (chloroplast)",ab:"CF₁CF₀ ATP synthase",ch:21,loc:"chloro",rx:"ADP + Pi + H⁺(lumen) → ATP + H⁺(stroma)",
+ mech:"Photophosphorylation. Lumen에 쌓인 H⁺가 stroma로 돌아오며 ATP 합성 — mitochondrial ATP synthase와 같은 원리. 시금치 c-ring은 14개 → 14 H⁺당 3 ATP (강의 Fig. 21.20–21.21).",
+ x:"Quantum yield: photon 8개(반응중심당 4개) → O₂ 1, NADPH 2, H⁺ 14 → ATP 3 (강의)."},
+rubisco:{n:"Rubisco (ribulose-1,5-bisphosphate carboxylase/oxygenase)",ab:"Rubisco",ch:21,loc:"chloro",rx:"Ribulose-1,5-BP + CO₂ + H₂O → 2 3-Phosphoglycerate",co:"Mg²⁺, carbamylated Lys201",
+ mech:"RuBP → 2,3-enediol 전이상태 → CO₂ 첨가 → 2-carboxy-3-keto-arabinitol(β-keto acid) → 수화·C–C 절단 → 3-PG 2개 (강의 Fig. 21.24). L₈S₈(550 kDa): L(catalytic, CO₂·RuBP·Mg²⁺ 결합)은 chloroplast DNA, S(kcat 100배↑)는 nuclear DNA가 암호화. 세 형태: E(불활성) · EC(carbamylated, 불활성) · ECM(carbamylated + Mg²⁺, 활성). 아마 세계에서 가장 많은 단백질.",
+ reg:[["-","RuBP (불활성 E형에 결합)","기질이 강한 억제자 (강의)"],["+","Rubisco activase","ATP로 E형에서 RuBP를 떼어 냄 → carbamylation·Mg²⁺ 활성화 (강의)"],["+","빛: stroma pH↑ · Mg²⁺↑","간접 활성화 (강의)"],["-","O₂","CO₂와 경쟁 → oxygenase 반응 (광호흡)"]],
+ x:"O₂를 붙이면 3-PG + 2-phosphoglycolate → 광호흡 (Ch.21.9)."},
+rca:{n:"Rubisco activase",ch:21,loc:"chloro",kind:"sig",rx:"Rubisco (E)·RuBP + ATP → Rubisco (E) + RuBP + ADP",
+ mech:"조절 단백질. E형 rubisco에 붙어 ATP 의존적으로 RuBP를 떼어 낸다 → carbamylation + Mg²⁺로 ECM(활성형). Activase 자체는 빛에 의해 간접 활성화 → 빛이 rubisco의 궁극적 activator (강의)."},
+gapdh_cp:{n:"NADP⁺-Glyceraldehyde-3-P dehydrogenase (chloroplast)",ab:"NADP-GAPDH",ch:21,loc:"chloro",rx:"1,3-BPG + NADPH + H⁺ → Glyceraldehyde-3-P + NADP⁺ + Pi",
+ mech:"Calvin cycle 환원 단계. Glycolysis GAPDH의 역반응이지만 NADPH를 쓴다 (강의 Fig. 21.25).",
+ reg:[["+","Reduced thioredoxin (빛)","disulfide 환원으로 활성화 (강의 Fig. 21.28 · 효소 목록은 교재)"]]},
+fbpase_cp:{n:"Fructose-1,6-bisphosphatase (chloroplast)",ab:"FBPase (stroma)",ch:21,loc:"chloro",rx:"Fructose-1,6-BP + H₂O → Fructose-6-P + Pi",
+ mech:"Calvin cycle의 '변장한 GNG' 부분 (강의).",reg:[["+","Reduced thioredoxin (빛)","disulfide 환원으로 활성화 (교재)"]]},
+sbpase:{n:"Sedoheptulose-1,7-bisphosphatase",ab:"SBPase",ch:21,loc:"chloro",rx:"Sedoheptulose-1,7-BP + H₂O → Sedoheptulose-7-P + Pi",
+ mech:"RuBP 재생 단계의 비가역 반응 (강의 Fig. 21.25).",reg:[["+","Reduced thioredoxin (빛)","disulfide 환원으로 활성화 (교재)"]]},
+prk:{n:"Phosphoribulokinase",ab:"PRK",ch:21,loc:"chloro",rx:"Ribulose-5-P + ATP → Ribulose-1,5-BP + ADP",
+ mech:"CO₂ 수용체 RuBP를 재생하는 마지막 단계 (6 CO₂당 6 ATP) (강의).",reg:[["+","Reduced thioredoxin (빛)","disulfide 환원으로 활성화 (교재)"]]},
+pgp:{n:"Phosphoglycolate phosphatase",ch:21,loc:"chloro",rx:"2-Phosphoglycolate + H₂O → Glycolate + Pi",
+ mech:"광호흡 첫 정리 단계: rubisco oxygenase 산물의 인산을 떼어 낸다 (강의: 'dephosphorylation')."},
+glo:{n:"Glycolate oxidase",ch:21,loc:"perox",rx:"Glycolate + O₂ → Glyoxylate + H₂O₂",co:"FMN (교재)",
+ mech:"Peroxisome. 생긴 H₂O₂는 catalase가 분해 (경로 세부는 교재)."},
+ggat:{n:"Glyoxylate aminotransferase",ch:21,loc:"perox",rx:"Glyoxylate + Glutamate → Glycine + α-Ketoglutarate",co:"PLP",
+ mech:"Transamination으로 glycine (강의: 'Transamination yields glycine')."},
+gdc:{n:"Glycine decarboxylase complex (glycine cleavage system)",ab:"Glycine decarboxylase",ch:21,loc:"mito",rx:"Glycine + THF + NAD⁺ → N⁵,N¹⁰-Methylene-THF + CO₂ + NH₄⁺ + NADH",co:"PLP · lipoamide · THF · FAD",
+ mech:"Mitochondria. 광호흡에서 CO₂가 빠져나가는 지점 → 고정했던 탄소 손실 (강의 Fig. 21.29b: 2 phosphoglycolate → serine + CO₂; 효소 이름은 교재).",
+ x:"동물에서도 glycine 분해의 주 경로 (Ch.25 aacat)."},
+sgat:{n:"Serine–glyoxylate aminotransferase",ch:21,loc:"perox",rx:"Serine + Glyoxylate → Hydroxypyruvate + Glycine",co:"PLP",mech:"광호흡의 탄소 회수 단계 (교재)."},
+hpr:{n:"Hydroxypyruvate reductase",ch:21,loc:"perox",rx:"Hydroxypyruvate + NADH → Glycerate + NAD⁺",mech:"광호흡 탄소 회수 (교재)."},
+glyk:{n:"Glycerate kinase",ch:21,loc:"chloro",rx:"Glycerate + ATP → 3-Phosphoglycerate + ADP",mech:"광호흡에서 회수한 탄소를 3-PG로 Calvin cycle에 돌려준다 (교재)."},
+ca:{n:"Carbonic anhydrase",ab:"CA",ch:21,loc:"cyto",rx:"CO₂ + H₂O ⇌ HCO₃⁻ + H⁺",mech:"C₄ mesophyll에서 CO₂를 PEPC의 기질 HCO₃⁻로 (강의 slide 44)."},
+mdh_nadp:{n:"NADP⁺-malate dehydrogenase (chloroplast)",ab:"NADP-MDH",ch:21,loc:"chloro",rx:"Oxaloacetate + NADPH + H⁺ → Malate + NADP⁺",
+ mech:"C₄ mesophyll chloroplast에서 OAA를 malate로 → bundle sheath로 운반 (강의 Fig. 21.30)."},
+me_nadp:{n:"NADP⁺-malic enzyme (bundle sheath)",ab:"NADP-ME",ch:21,loc:"chloro",rx:"Malate + NADP⁺ → Pyruvate + CO₂ + NADPH",
+ mech:"C₄ bundle sheath chloroplast에서 malate를 탈탄산 → rubisco 주변 CO₂ 농도↑. CAM 식물은 낮에 액포의 malate로 같은 일을 한다 (강의).",
+ x:"동물 cytosol의 malic enzyme(Ch.24 FA 합성 NADPH 공급)과 같은 반응."},
+ppdk:{n:"Pyruvate phosphate dikinase",ab:"PPDK",ch:21,loc:"chloro",rx:"Pyruvate + ATP + Pi → PEP + AMP + PPi",
+ mech:"Mesophyll에서 PEP 재생. ATP → AMP라 ATP 2개 equivalent 비용 (강의 Fig. 21.30)."}
+});
+P.push(
+/* ================= Ch.17 ================= */
+{id:"ov17",ch:17,t:"대사 개관: 이화 · 동화 · 에너지 운반체",short:"대사 개관",tissue:"모든 세포",
+ sum:"대사는 에너지를 얻는 catabolism(산화적, 수렴)과 생체분자를 만드는 anabolism(환원적, 발산)의 두 축이다. ATP가 둘 사이의 에너지를, NAD⁺/NADH가 이화의 전자를, NADPH가 동화의 환원력을 운반한다. 반대 방향 경로는 적어도 한 단계에서 다른 효소를 써야 따로 조절된다.",
+ key:["Autotroph(CO₂) vs heterotroph(유기 탄소) / phototroph(빛) vs chemotroph(화학 전자 공여체)","Obligate aerobe · facultative anaerobe(O₂ 대신 nitrate 등) · obligate anaerobe(O₂가 독)","이화 3단계: 고분자 → building block → acetyl-CoA → CO₂ · H₂O · NH₃ (강의 Fig. 17.7)","이화는 수렴, 동화는 발산 — 중간체를 많이 공유","반대 방향 경로는 최소 한 단계가 달라야 독립 조절 (glycolysis vs GNG, FA 분해 vs 합성)","가장 환원된 탄소(-CH₂-, 지방)가 가장 에너지가 많고 CO₂가 가장 산화된 형태","NAD⁺/NADH 비는 높게, NADP⁺/NADPH 비는 낮게 — 2'-phosphate는 효소가 둘을 구분하게 하는 표지","다효소 체계: 분리된 효소 · multienzyme complex · 막결합 · metabolon(일시적 복합체)"],
+ segs:[
+  {lab:"이화 3단계 (강의 Fig. 17.7)",l:"cyto",steps:[
+    R("Protein · Polysaccharide · Lipid","*Stage 1: 분해","Amino acids · Monosaccharides · FA + Glycerol"),
+    R("Building blocks","*Stage 2: 분해 (glycolysis · β-oxidation · AA 분해)","Acetyl-CoA","","",{l:"mito"}),
+    R("Acetyl-CoA","*Stage 3: TCA + 전자 전달 · 산화적 인산화","CO₂ + H₂O + NH₃","O₂","ATP",{l:"mito"})]},
+  {lab:"에너지 · 전자 운반 순환",l:"cyto",steps:[
+    R("Substrate-H₂","*Dehydrogenase (hydride H:⁻ 전달)","Substrate (산화형)","NAD⁺","NADH + H⁺"),
+    R("NADH","*전자 전달 사슬","H₂O","O₂","NAD⁺ · ATP",{l:"mito"}),
+    R("ATP","*에너지 요구 활동 (합성 · 운동 · 수송)","ADP + Pi (또는 AMP + PPi)"),
+    R("Precursor","*Reductive biosynthesis","Biomolecule","NADPH","NADP⁺")]}
+ ]},
+/* ================= Ch.18 ================= */
+{id:"glycolysis",ch:18,t:"Glycolysis (해당과정)",short:"Glycolysis",tissue:"거의 모든 세포 · cytosol (뇌 · 신장 수질 · 빠른 근육 · 적혈구는 glucose에 의존)",
+ sum:"Glucose 1개를 pyruvate 2개로 쪼개며 ATP 2개(net)와 NADH 2개를 얻는 10단계 경로. 1단계(1–5)는 ATP 2개로 priming해 G3P 2개를 만들고, 2단계(6–10)는 고에너지 중간체(1,3-BPG, PEP)로 ATP 4개를 만든다. 세포 내 ΔG가 크게 음수인 hexokinase · PFK · pyruvate kinase가 조절점이고, PFK가 committed · rate-limiting step이다.",
+ key:["Phase 1 (1–5): Glucose → 2 G3P, ATP 2 소모 (priming: HK, PFK)","Phase 2 (6–10): 2 G3P → 2 Pyruvate, ATP 4 + NADH 2 → net 2 ATP","세포 내 ΔG가 크게 음수인 3단계 = 조절점: HK · PFK · PK (강의 Fig. 18.22, 나머지는 평형 근처)","PFK = committed + rate-limiting step (강의)","Substrate-level phosphorylation: PGK (1,3-BPG), PK (PEP)","Glucose → 2 lactate ΔG −183.6 kJ/mol 중 ATP 2개(61 kJ) = 33% (가솔린 엔진 20–30%); net 산화·환원 없음","Arsenate는 GAPDH에서 Pi 대신 → PGK 우회 → net ATP 0","Pyruvate 운명: 호기 → acetyl-CoA(TCA) / 혐기 → lactate / 효모 → ethanol + CO₂","Warburg effect: 암세포는 O₂가 있어도 lactate — NADPH·building block 확보 (PKM2, TIGAR, PI3K)","FDG-PET: 2-[¹⁸F]fluoro-2-deoxyglucose가 hexokinase 기질 → 종양에 축적","저산소: HIF-1α 안정화 → glycolysis 효소 발현↑"],
+ segs:[
+  {lab:"Phase 1 · priming (ATP 2 소모)",l:"cyto",steps:[
+    R("Glucose","hk","Glucose-6-P","ATP","ADP"),
+    R("Glucose-6-P","pgi","Fructose-6-P","","",{rev:1}),
+    R("Fructose-6-P","pfk1","Fructose-1,6-BP","ATP","ADP"),
+    R("Fructose-1,6-BP","aldolase","DHAP + Glyceraldehyde-3-P","","",{rev:1}),
+    R("DHAP","tpi","Glyceraldehyde-3-P","","",{rev:1})]},
+  {lab:"Phase 2 · payoff (×2: ATP 4 + NADH 2)",l:"cyto",steps:[
+    R("Glyceraldehyde-3-P","gapdh","1,3-BPG","NAD⁺, Pi","NADH",{rev:1}),
+    R("1,3-BPG","pgk","3-Phosphoglycerate","ADP","ATP",{rev:1}),
+    R("3-Phosphoglycerate","pgam","2-Phosphoglycerate","","",{rev:1}),
+    R("2-Phosphoglycerate","enolase","PEP","","H₂O",{rev:1}),
+    R("PEP","pk","Pyruvate","ADP","ATP")]},
+  {lab:"Pyruvate와 NADH의 운명",l:"cyto",steps:[
+    R("Pyruvate","ldh","Lactate","NADH","NAD⁺",{note:"혐기 · 근육 · 적혈구"}),
+    R("Pyruvate","pdc_y","Acetaldehyde","","CO₂",{note:"효모"}),
+    R("Acetaldehyde","adh","Ethanol","NADH","NAD⁺"),
+    R("Pyruvate","pdh","Acetyl-CoA","NAD⁺, CoA","NADH, CO₂",{l:"mito",note:"호기 → TCA (Ch.19)"})]},
+  {lab:"2,3-BPG 우회 (적혈구)",l:"cyto",steps:[
+    R("1,3-BPG","bpgm","2,3-BPG","3-PG",""),
+    R("2,3-BPG","bpgp","3-Phosphoglycerate","H₂O","Pi")]},
+  {lab:"저산소 반응",l:"cyto",steps:[
+    R("O₂ 부족","hif","Glycolysis 효소 발현↑")]}
+ ]},
+{id:"sugars",ch:18,t:"다른 당의 glycolysis 진입 (fructose · mannose · galactose · glycerol)",short:"다른 당의 진입",tissue:"간 (fructose · galactose) · 대부분 조직",
+ sum:"Fructose는 간에서 fructokinase → aldolase B로 PFK를 건너뛰어 조절 없이 들어오고, mannose와 galactose는 PFK 앞에서 들어와 glucose와 같은 조절을 받는다. Galactose는 Leloir pathway로 G-1-P가 되며, 그 핵심 효소 GALT의 결손이 classic galactosemia다. Glycerol은 DHAP으로 합류한다.",
+ key:["설탕 = glucose + fructose, 유당 = glucose + galactose","간 fructose: fructokinase → F-1-P → aldolase B → DHAP + glyceraldehyde → triose kinase — PFK 우회 → 지방간","간 외 조직: hexokinase가 fructose → F-6-P (Km 높음)","Mannose: hexokinase(Km이 glucose와 비슷) → phosphomannose isomerase → F-6-P","Galactose (Leloir): galactokinase → GALT (ping-pong, E-His-UMP) → epimerase → phosphoglucomutase","Classic galactosemia: GALT 결손 (상염색체 열성) → 백내장 · 신경 장애","성인은 UDP-glucose pyrophosphorylase가 Gal-1-P를 일부 처리해 독성이 덜함","Glycerol (TAG 분해): glycerol kinase → G3P → G3P dehydrogenase → DHAP"],
+ segs:[
+  {lab:"Fructose (간)",l:"cyto",steps:[
+    R("Fructose","frk","Fructose-1-P","ATP","ADP"),
+    R("Fructose-1-P","aldob","DHAP + Glyceraldehyde"),
+    R("Glyceraldehyde","trk","Glyceraldehyde-3-P","ATP","ADP"),
+    R("Fructose","hk","Fructose-6-P","ATP","ADP",{note:"근육 · 신장 (간 외)"})]},
+  {lab:"Mannose",l:"cyto",steps:[
+    R("Mannose","hk","Mannose-6-P","ATP","ADP"),
+    R("Mannose-6-P","pmi","Fructose-6-P","","",{rev:1})]},
+  {lab:"Galactose (Leloir pathway)",l:"cyto",steps:[
+    R("Galactose","galk","Galactose-1-P","ATP","ADP"),
+    R("Galactose-1-P","galt","UDP-galactose","UDP-glucose","Glucose-1-P",{rev:1}),
+    R("UDP-galactose","gale","UDP-glucose","","",{rev:1}),
+    R("Glucose-1-P","pgm_g","Glucose-6-P","","",{rev:1})]},
+  {lab:"Glycerol",l:"cyto",steps:[
+    R("Glycerol","gk","Glycerol-3-P","ATP","ADP"),
+    R("Glycerol-3-P","g3pdh","DHAP","NAD⁺","NADH",{rev:1})]}
+ ]},
+/* ================= Ch.19 ================= */
+{id:"tca",ch:19,t:"TCA cycle (Krebs · citric acid cycle)",short:"TCA cycle",tissue:"Mitochondrial matrix (SDH만 inner membrane)",
+ sum:"Pyruvate가 PDH complex에서 acetyl-CoA가 된 뒤, acetyl기를 OAA와 축합해 β-cleavage가 가능한 구조로 만들고 두 번의 oxidative decarboxylation으로 CO₂ 2개를 낸다. 한 바퀴에 NADH 3, FADH₂(UQH₂) 1, GTP 1. Citrate synthase · IDH · α-KGDH와 PDH가 에너지 상태(ATP·NADH vs ADP·AMP·NAD⁺)로 조절된다.",
+ key:["Glucose 완전 산화 = 24전자 산화: 10 NADH + 2 FADH₂","Acetate는 β-carbon이 없어 직접 C–C 절단 불가 → OAA와 축합 후 β-cleavage (chemical logic)","한 바퀴: 3 NADH · 1 FADH₂ · 1 GTP · 2 CO₂","PDH complex: E1(TPP) · E2(lipoamide, CoA) · E3(FAD, NAD⁺) — 5 coenzyme","조절: CS (NADH·succinyl-CoA·ATP ⊣) · IDH (ATP·NADH ⊣ / ADP·NAD⁺ ⊕) · α-KGDH (NADH·succinyl-CoA ⊣ / AMP ⊕)","PDH: ATP·NADH·acetyl-CoA ⊣ / NAD⁺·CoA·AMP ⊕; PDK 인산화 = OFF, PDP 탈인산화 = ON (Ca²⁺·insulin)","Carbonyl C는 두 번째 바퀴에서 CO₂, methyl C는 두 바퀴 더 살아남는다","MDH ΔG°' +29.7 kJ/mol → OAA 낮음, CS가 끌어당김","생합성 출발점: α-KG → Glu(purine·Arg·Pro), succinyl-CoA → porphyrin, OAA·fumarate → 아미노산·pyrimidine, citrate → cytosolic acetyl-CoA","Acetylation ⊣ (SIRT3가 해제), succinylation · succination, succinate(염증↑) · itaconate(염증↓)","Metabolon: matrix 효소 7개 + SDH가 supercomplex로 substrate channeling","Reductive TCA: 일부 archaea·세균이 역방향으로 CO₂ 고정"],
+ segs:[
+  {lab:"Pyruvate 유입 · PDH complex",l:"mito",steps:[
+    R("Pyruvate (cytosol)","pyr_tr","Pyruvate (matrix)","H⁺",""),
+    R("Pyruvate","pdh","Acetyl-CoA","NAD⁺, CoA","NADH, CO₂")]},
+  {lab:"TCA 8단계",l:"mito",steps:[
+    R("Acetyl-CoA + Oxaloacetate","cs","Citrate","H₂O","CoA"),
+    R("Citrate","aco","Isocitrate","","",{rev:1}),
+    R("Isocitrate","idh","α-Ketoglutarate","NAD⁺","NADH, CO₂"),
+    R("α-Ketoglutarate","akgdh","Succinyl-CoA","NAD⁺, CoA","NADH, CO₂"),
+    R("Succinyl-CoA","scs","Succinate","GDP, Pi","GTP, CoA",{rev:1}),
+    R("Succinate","sdh","Fumarate","UQ","UQH₂",{l:"mem"}),
+    R("Fumarate","fum","Malate","H₂O","",{rev:1}),
+    R("Malate","mdh_m","Oxaloacetate","NAD⁺","NADH",{rev:1})]},
+  {lab:"PDH 조절 (인산화 스위치)",l:"mito",steps:[
+    R("PDH (active)","pdk","PDH-P (inactive)","ATP","ADP"),
+    R("PDH-P (inactive)","pdp","PDH (active)","H₂O","Pi"),
+    R("TCA 효소 (acetyl-Lys)","sirt3","TCA 효소 (활성)","NAD⁺","")]},
+  {lab:"TCA 중간체 → 생합성",l:"mito",steps:[
+    R("α-Ketoglutarate","*transamination","Glutamate → purine · Arg · Pro"),
+    R("Succinyl-CoA","*heme 합성","Porphyrin (cytochrome · hemoglobin)"),
+    R("Oxaloacetate","*transamination","Aspartate → 아미노산 · pyrimidine"),
+    R("Citrate","*citrate shuttle · ATP-citrate lyase","Acetyl-CoA (cytosol, FA 합성)","","",{l:"cyto"})]}
+ ]},
+{id:"anap",ch:19,t:"Anaplerosis · Glyoxylate cycle",short:"Anaplerosis · Glyoxylate",tissue:"Mitochondria (동물) · glyoxysome (식물 종자) · cytoplasm (효모·조류)",
+ sum:"TCA 중간체를 생합성에 빼 쓰면 채워 넣어야 한다(anaplerosis): 동물은 pyruvate carboxylase가 핵심이다. 식물·세균은 glyoxylate cycle로 두 탈탄산 단계를 건너뛰어 acetate(지방산)에서 탄수화물을 net 합성한다 — 동물에는 없다.",
+ key:["Pyruvate carboxylase = 동물에서 가장 중요한 anaplerotic 반응","PEP carboxylase: 효모·세균·고등식물 (동물 없음)","Malic enzyme: pyruvate → malate 방향으로 anaplerotic","PEPCK는 OAA 결합이 강해 PEP 방향 → anaplerotic 아님","β-cell: PC → pyruvate/malate cycle → NADPH가 insulin 분비 신호 보탬","Glyoxylate cycle: isocitrate lyase + malate synthase → CO₂ 손실 없이 acetyl-CoA 2개 → C4","식물 종자는 빛을 보기 전 지방산으로 자란다 (glyoxysome)","Glyoxysome에는 SDH·fumarase·MDH가 없어 mitochondria에서 빌린다 (강의)"],
+ segs:[
+  {lab:"Anaplerotic 반응",l:"mito",steps:[
+    R("Pyruvate","pc","Oxaloacetate","ATP, HCO₃⁻","ADP, Pi",{note:"동물 핵심"}),
+    R("PEP","pepc","Oxaloacetate","HCO₃⁻","Pi",{l:"cyto",note:"식물 · 효모 · 세균"}),
+    R("Pyruvate","malic","Malate","CO₂, NAD(P)H","NAD(P)⁺",{l:"cyto",rev:1}),
+    R("Oxaloacetate","pepck","PEP","GTP","GDP, CO₂",{l:"cyto",note:"anaplerotic이 아님 (PEP 방향)"})]},
+  {lab:"Glyoxylate cycle (glyoxysome)",l:"perox",steps:[
+    R("Acetyl-CoA + Oxaloacetate","cs","Citrate","",""),
+    R("Citrate","aco","Isocitrate","","",{rev:1}),
+    R("Isocitrate","icl","Succinate + Glyoxylate"),
+    R("Glyoxylate","msyn","Malate","Acetyl-CoA, H₂O","CoA"),
+    R("Succinate","*mitochondria에서 빌림: SDH → fumarase → MDH","Oxaloacetate","","",{l:"mito"}),
+    R("Malate","*cytosol: MDH → OAA → PEPCK","Glucose (GNG)","","",{l:"cyto"})]}
+ ]},
+/* ================= Ch.20 ================= */
+{id:"etc",ch:20,t:"전자 전달 사슬 (Complex I–IV)",short:"Electron transport",tissue:"Mitochondrial inner membrane (cristae)",
+ sum:"NADH와 FADH₂(UQH₂)의 전자가 4개 complex와 두 이동 운반체(UQ: 지질성, cyt c: 수용성)를 거쳐 O₂로 간다. 전자는 환원 전위가 낮은(음) 곳에서 높은(양) 곳으로 흐르며, Complex I · III · IV가 그 에너지로 H⁺를 IMS로 펌프한다 (NADH 10 H⁺, succinate 6 H⁺).",
+ key:["4 complex + 이동 운반체 2개: UQ(CoQ, 지질 용해) · cytochrome c(수용성)","H⁺ per 2e⁻: Complex I 4 · III 4 · IV 2 (O₂ 1개 기준 8 · 8 · 4) → NADH 10, succinate 6","Complex II는 H⁺를 펌프하지 않는다","Flavin·UQ: 1·2전자 / cytochrome·Fe-S·Cu: 1전자 → Q cycle이 연결","ℰ°′가 음(−)일수록 좋은 전자 공여체, 양(+)일수록 좋은 수용체","UQ로 전자를 주는 flavoprotein: Complex I(Fp1) · II(Fp2) · ETF:UQ oxidoreductase(Fp3, β-ox) · mito G3PDH(Fp4, shuttle)","억제제: rotenone·amytal·demerol (I) · cyanide·azide·CO (IV, heme a₃ Fe³⁺) · oligomycin (ATP synthase)","Supercomplex (respirasome): I + III₂ + IV","Inner membrane: cholesterol 없음, 불포화 지방산·cardiolipin 풍부, 단백질 ~70%. Outer: porin (~10 kDa 이하 통과)","Apoptosis: cardiolipin 산화 + MOMP → cyt c 방출 → Apaf-1 → apoptosome"],
+ segs:[
+  {lab:"Complex I (NADH → UQ)",l:"mem",steps:[
+    R("NADH","cx1","UQH₂","UQ, 4H⁺ (matrix)","NAD⁺, 4H⁺ (IMS)")]},
+  {lab:"UQ로 들어오는 다른 전자 (H⁺ 펌핑 없음)",l:"mem",steps:[
+    R("Succinate","sdh","UQH₂","UQ","Fumarate"),
+    R("Fatty acyl-CoA (β-ox)","etfqo","UQH₂","UQ (ETF 경유)","trans-Δ²-Enoyl-CoA"),
+    R("Glycerol-3-P","g3pdh_m","UQH₂","UQ","DHAP")]},
+  {lab:"UQH₂ → cytochrome c → O₂",l:"mem",steps:[
+    R("UQH₂","cx3","Cytochrome c (Fe²⁺)","2 cyt c (Fe³⁺), 2H⁺ (matrix)","UQ, 4H⁺ (IMS)"),
+    R("Cytochrome c (Fe²⁺)","cytc","Complex IV"),
+    R("O₂","cx4","H₂O","4 cyt c (Fe²⁺), 8H⁺ (matrix)","4H⁺ (IMS)")]}
+ ]},
+{id:"oxphos",ch:20,t:"Oxidative phosphorylation · P/O ratio",short:"ATP synthase · P/O",tissue:"Mitochondrial inner membrane",
+ sum:"Mitchell의 chemiosmotic hypothesis: 전자 전달이 만든 H⁺ 기울기가 ATP synthase(F₁F₀)의 회전을 구동해 ATP를 만든다. 사람 c₈ ring은 8 H⁺로 3 ATP를 만들고 ATP 수송에 H⁺ 1개가 더 들어 ATP 1개 = 3.7 H⁺. 따라서 NADH 2.7 ATP, succinate 1.6 ATP, glucose 32–34.2 ATP. Uncoupler는 기울기를 없애 전자 전달과 ATP 합성을 분리한다.",
+ key:["Mitchell (1961, 노벨 1978): H⁺ 기울기(pH + 막전위)가 ATP 합성 구동","Racker–Stoeckenius (1974): bacteriorhodopsin + ATP synthase 소포에 빛 → ATP","F₁(α₃β₃γδε) + F₀(a, b, c-ring); rotor = c·γ·ε, stator = a·b","Boyer binding change: β가 O → L → T 순환; Walker 구조가 확인","¹⁸O exchange: 에너지가 필요한 단계는 ATP 방출","c₈: 8H⁺/3ATP = 2.7 + 수송 1 = 3.7 H⁺/ATP","NADH 10/3.7 = 2.7 ATP · succinate 6/3.7 = 1.6 ATP","Glucose: 32.0 (glycerol-P shuttle) · 34.2 (malate–Asp shuttle)","세균(c₁₀, 수송·셔틀 비용 없음): 3 ATP/NADH, 1.8 ATP/FADH₂ → 37.6 ATP","Uncoupler: 해리 가능한 H⁺를 가진 소수성 분자 · 내인성 UCP-1 (갈색 지방, 동면)"],
+ segs:[
+  {lab:"Chemiosmotic coupling",l:"mem",steps:[
+    R("ADP + Pi","atps","ATP","H⁺ (IMS → matrix)","",{l:"mito",note:"c₈: 8H⁺ → 3 ATP"}),
+    R("ATP (matrix)","ant","ATP (cytosol)","ADP (cytosol)","ADP (matrix)",{l:"cyto",note:"ATP 1개당 H⁺ 1개 비용"})]},
+  {lab:"Uncoupling",l:"mem",steps:[
+    R("H⁺ (IMS)","ucp1","H⁺ (matrix)","","열",{l:"mito",note:"갈색 지방 · 동면"}),
+    R("H⁺ (IMS)","*화학적 uncoupler (DNP 등)가 H⁺를 싣고 막 통과","H⁺ (matrix)","","열 (ATP 없음)",{l:"mito"})]},
+  {lab:"P/O ratio 계산 (사람, c₈)",l:"mito",steps:[
+    R("NADH (10 H⁺)","*÷ 3.7 H⁺/ATP","≈ 2.7 ATP"),
+    R("Succinate · FADH₂ (6 H⁺)","*÷ 3.7 H⁺/ATP","≈ 1.6 ATP"),
+    R("Glucose (10 NADH + 2 FADH₂)","*+ 기질 수준 인산화 4","32.0 ATP (G3P shuttle) · 34.2 ATP (malate–Asp)")]}
+ ]},
+{id:"shuttle",ch:20,t:"Cytosolic NADH 셔틀",short:"NADH 셔틀",tissue:"Cytosol ↔ mitochondria (G3P shuttle: 근육·뇌, malate–Asp: 간·심장 — 조직 분포는 교재)",
+ sum:"NADH는 inner membrane을 지나지 못하므로 glycolysis의 NADH는 '셔틀'로 전자만 옮긴다. Glycerophosphate shuttle은 전자를 FAD → UQ로 넣어 Complex I을 건너뛰고(6 H⁺), malate–aspartate shuttle은 matrix NADH로 다시 만들어 10 H⁺를 쓴다 — glucose당 32.0 vs 34.2 ATP의 차이가 여기서 나온다.",
+ key:["Glycerophosphate shuttle: cytosol G3PDH(NADH → G3P) → mito G3PDH(FAD) → UQ — 비가역, Complex I 우회","Malate–aspartate shuttle: OAA → malate(cytosol MDH) → matrix → OAA + NADH → Asp로 반환 — 가역","OAA는 막을 못 지나므로 malate(들어올 때)·aspartate(나갈 때)로 운반","운반체: malate–α-KG antiporter, Glu–Asp antiporter"],
+ segs:[
+  {lab:"Glycerophosphate shuttle",l:"cyto",steps:[
+    R("DHAP","g3pdh","Glycerol-3-P","NADH","NAD⁺",{rev:1}),
+    R("Glycerol-3-P","g3pdh_m","DHAP","FAD → UQ","UQH₂ (→ Complex III)",{l:"mem"})]},
+  {lab:"Malate–aspartate shuttle",l:"cyto",steps:[
+    R("Oxaloacetate","mdh_c","Malate","NADH","NAD⁺",{rev:1}),
+    R("Malate (cytosol)","mak","Malate (matrix)","","α-KG (cytosol 쪽으로)",{l:"mito"}),
+    R("Malate","mdh_m","Oxaloacetate","NAD⁺","NADH (→ Complex I)",{l:"mito",rev:1}),
+    R("Oxaloacetate","ast","Aspartate","Glutamate","α-Ketoglutarate",{l:"mito",rev:1}),
+    R("Aspartate (matrix)","gaa","Aspartate (cytosol)","Glutamate (cytosol)","Glutamate (matrix)"),
+    R("Aspartate","ast","Oxaloacetate","α-Ketoglutarate","Glutamate",{rev:1})]}
+ ]},
+/* ================= Ch.21 ================= */
+{id:"light",ch:21,t:"명반응 (Light reactions · Z scheme)",short:"명반응 · Z scheme",tissue:"Chloroplast thylakoid membrane",
+ sum:"PSII가 빛으로 물을 분해해 O₂를 내고, 전자는 plastoquinone → cytochrome b₆f → plastocyanin → PSI → ferredoxin → NADP⁺로 흐른다(Z scheme). 그 사이 lumen에 쌓인 H⁺가 CF₁CF₀-ATP synthase를 돌려 ATP를 만든다(photophosphorylation). 순환 광인산화는 PSI만 써서 ATP만 만든다.",
+ key:["명반응 = thylakoid membrane, 암반응(Calvin) = stroma; lumen = thylakoid 내부","2H₂O + 2NADP⁺ → O₂ + 2NADPH + 2H⁺ (+ ATP) — 물이 궁극적 전자 공여체","Chlorophyll: Mg²⁺ 배위 cyclic tetrapyrrole + phytol 꼬리; a·b 흡수 스펙트럼이 달라 넓게 흡수","광에너지 4가지 운명: 열 · 형광 · 공명 에너지 전달 · energy transduction(Chl* → Chl•⁺)","광합성 단위: 안테나 엽록소 수백 개 + 반응중심 special pair","PSII (P680): 물 분해, quinone이 최종 수용체 / PSI (P700): ferredoxin이 최종 수용체 → NADPH","Emerson: 680 + 700 nm 동시 조사 → O₂가 각각의 합보다 많다","OEC Mn₄CaO₅: S-state 5단계, O₂는 섬광 3번째·이후 4번째마다","Cyt b₆f ≈ Complex III, plastoquinone ≈ UQ, plastocyanin(Cu) ≈ cyt c","Quantum yield: 8 photon → 1 O₂ · 2 NADPH · 14 H⁺ → 3 ATP (c₁₄)","순환 광인산화: Fd → PQ → b₆f → PC → P700⁺ — NADPH가 많거나 ATP 수요가 클 때","R. viridis 반응중심(1984 구조, 1988 노벨): L·M·H·cytochrome, PSII와 닮음"],
+ segs:[
+  {lab:"비순환 전자 흐름 (Z scheme)",l:"chloro",steps:[
+    R("H₂O","psii","PQH₂","4 hν, 2 PQ","O₂, 4H⁺ (lumen)"),
+    R("PQH₂","b6f","Plastocyanin (Cu⁺)","Plastocyanin (Cu²⁺)","PQ, H⁺ (lumen)"),
+    R("Plastocyanin (Cu⁺)","psi","Ferredoxin (red)","hν, Fd (ox)","Plastocyanin (Cu²⁺)"),
+    R("Ferredoxin (red)","fnr","NADPH","NADP⁺, H⁺","Fd (ox)")]},
+  {lab:"광인산화 (photophosphorylation)",l:"chloro",steps:[
+    R("ADP + Pi","cfatp","ATP","H⁺ (lumen → stroma)","",{note:"c₁₄: 14 H⁺ → 3 ATP"})]},
+  {lab:"순환 광인산화 (PSI만)",l:"chloro",steps:[
+    R("Ferredoxin (red)","*Fd → PQ pool → cyt b₆f → plastocyanin","P700⁺ 재환원","","H⁺ 펌핑 → ATP (NADPH · O₂ 없음)")]}
+ ]},
+{id:"calvin",ch:21,t:"Calvin–Benson cycle (CO₂ 고정)",short:"Calvin cycle",tissue:"Chloroplast stroma",
+ sum:"Rubisco가 CO₂를 ribulose-1,5-BP에 붙여 3-PG 2개를 만들고(고정), ATP와 NADPH로 G3P로 환원한 뒤(환원), 대부분의 G3P로 RuBP를 재생한다(재생). 상당 부분이 '변장한 gluconeogenesis'와 PPP 반응이다. 빛이 stroma pH·Mg²⁺·thioredoxin을 바꿔 효소를 간접적으로 켠다.",
+ key:["3단계: 고정(rubisco) → 환원(PGK + NADP-GAPDH) → RuBP 재생","6 CO₂ + 6 RuBP → 12 3-PG → (12 ATP, 12 NADPH) → 12 G3P → 2 G3P 산물 + 10 G3P → 6 RuBP (6 ATP)","Hexose 1개 = 18 ATP + 12 NADPH (NADPH : ATP = 2 : 3)","명반응 산출 O₂ : NADPH : ATP = 1 : 2 : 3","Rubisco: 가장 많은 단백질, L₈S₈; L = chloroplast DNA, S = nuclear DNA","Rubisco E(불활성) · EC(carbamylated) · ECM(+ Mg²⁺, 활성); RuBP가 E형에 단단히 결합 → activase가 ATP로 떼어 냄","빛의 간접 활성: stroma pH↑(H⁺가 lumen으로) · Mg²⁺ stroma 유입 · Fd → thioredoxin(FTR) → disulfide 환원","어두울 때 꺼서 호흡과의 futile cycle 방지","산물 G-1-P → starch · cellulose (강의), sucrose (교재)"],
+ segs:[
+  {lab:"1. 고정 (carboxylation)",l:"chloro",steps:[
+    R("Ribulose-1,5-BP","rubisco","3-Phosphoglycerate ×2","CO₂, H₂O","")]},
+  {lab:"2. 환원",l:"chloro",steps:[
+    R("3-Phosphoglycerate","pgk","1,3-BPG","ATP","ADP",{rev:1,note:"chloroplast isozyme"}),
+    R("1,3-BPG","gapdh_cp","Glyceraldehyde-3-P","NADPH","NADP⁺, Pi")]},
+  {lab:"3. RuBP 재생 (GNG · PPP 반응 재사용)",l:"chloro",steps:[
+    R("Glyceraldehyde-3-P","tpi","DHAP","","",{rev:1}),
+    R("DHAP + Glyceraldehyde-3-P","aldolase","Fructose-1,6-BP","","",{rev:1}),
+    R("Fructose-1,6-BP","fbpase_cp","Fructose-6-P","H₂O","Pi"),
+    R("Fructose-6-P + Glyceraldehyde-3-P","tk","Erythrose-4-P + Xylulose-5-P","","",{rev:1}),
+    R("Erythrose-4-P + DHAP","aldolase","Sedoheptulose-1,7-BP","","",{rev:1}),
+    R("Sedoheptulose-1,7-BP","sbpase","Sedoheptulose-7-P","H₂O","Pi"),
+    R("Sedoheptulose-7-P + Glyceraldehyde-3-P","tk","Ribose-5-P + Xylulose-5-P","","",{rev:1}),
+    R("Ribose-5-P","rpi","Ribulose-5-P","","",{rev:1}),
+    R("Xylulose-5-P","rpe","Ribulose-5-P","","",{rev:1}),
+    R("Ribulose-5-P","prk","Ribulose-1,5-BP","ATP","ADP")]},
+  {lab:"산물 · 빛에 의한 활성화",l:"chloro",steps:[
+    R("Fructose-6-P","*→ G-6-P → G-1-P","Starch · Cellulose (· Sucrose)"),
+    R("Rubisco (E·RuBP)","rca","Rubisco (ECM, 활성)","ATP, CO₂, Mg²⁺","ADP, RuBP")]}
+ ]},
+{id:"photoresp",ch:21,t:"광호흡 (Photorespiration)",short:"광호흡",tissue:"Chloroplast → peroxisome → mitochondria (세 소기관 협업)",
+ sum:"Rubisco가 CO₂ 대신 O₂를 RuBP에 붙이면 3-PG와 2-phosphoglycolate가 생긴다. Phosphoglycolate는 탈인산화 → glyoxylate → transamination으로 glycine이 되고, glycine 2개에서 serine + CO₂가 나오며 고정했던 탄소가 빠져나간다. CO₂/O₂ 비가 낮을 때(고온·강한 빛·가뭄·기공 닫힘) 심해져 식물 생산성을 떨어뜨린다.",
+ key:["Rubisco oxygenase: RuBP + O₂ → 3-PG + 2-phosphoglycolate","CO₂ 수용체 RuBP를 잃고 탄소가 CO₂로 빠져나간다 → 생산성↓","강의 흐름: phosphoglycolate → (탈인산화) → glyoxylate → (transamination) → glycine; 2 phosphoglycolate → serine + CO₂","CO₂/O₂ 비가 낮을 때↑: 낮은 CO₂ · 높은 O₂ · 고온 · 강한 빛 · 가뭄 · 기공 닫힘","세부 효소와 소기관 이동(glycolate oxidase, glycine decarboxylase, 탄소 회수)은 교재","C₄ · CAM은 rubisco 주변 CO₂를 높여 광호흡을 줄인다"],
+ segs:[
+  {lab:"Chloroplast",l:"chloro",steps:[
+    R("Ribulose-1,5-BP","rubisco","3-PG + 2-Phosphoglycolate","O₂","",{note:"oxygenase 반응"}),
+    R("2-Phosphoglycolate","pgp","Glycolate","H₂O","Pi")]},
+  {lab:"Peroxisome",l:"perox",steps:[
+    R("Glycolate","glo","Glyoxylate","O₂","H₂O₂ (→ catalase)"),
+    R("Glyoxylate","ggat","Glycine","Glutamate","α-Ketoglutarate")]},
+  {lab:"Mitochondria (glycine 2개 → serine + CO₂)",l:"mito",steps:[
+    R("Glycine","gdc","N⁵,N¹⁰-Methylene-THF","THF, NAD⁺","CO₂, NH₄⁺, NADH"),
+    R("Glycine","shmt","Serine","N⁵,N¹⁰-Methylene-THF","THF")]},
+  {lab:"탄소 회수 → Calvin cycle (교재)",l:"perox",steps:[
+    R("Serine","sgat","Hydroxypyruvate","Glyoxylate","Glycine"),
+    R("Hydroxypyruvate","hpr","Glycerate","NADH","NAD⁺"),
+    R("Glycerate","glyk","3-Phosphoglycerate","ATP","ADP",{l:"chloro"})]}
+ ]},
+{id:"c4cam",ch:21,t:"C₄ (Hatch–Slack) · CAM",short:"C₄ · CAM",tissue:"C₄: mesophyll + bundle sheath (옥수수·사탕수수·수수) · CAM: 다육식물 (Crassulaceae)",
+ sum:"C₄ 경로는 CO₂ 고정 경로가 아니라 CO₂ 운반 시스템이다: O₂가 많은 mesophyll에서 PEP carboxylase가 HCO₃⁻를 붙잡아 OAA → malate로 bundle sheath에 옮기고, 거기서 탈탄산한 CO₂를 rubisco에 준다. CAM 식물은 같은 일을 시간으로 나눠 밤에 CO₂를 malate로 저장하고 낮에 기공을 닫은 채 Calvin cycle을 돌린다.",
+ key:["C₄: net CO₂ 고정이 아니라 CO₂ 전달 (mesophyll → bundle sheath)","OAA · malate가 CO₂ 운반체; PEPC는 O₂와 경쟁하지 않는다","PPDK가 PEP 재생: ATP → AMP + PPi (2 ATP equivalent)","예: 옥수수 · 사탕수수 · 수수 (열대 grass)","CAM: 공간이 아니라 시간 분리 — 밤 CO₂ 흡수·malate 액포 저장, 낮 탈탄산 → Calvin","CAM: 낮에 기공을 닫아 물 손실 방지 (Crassulacean acid metabolism)","관여 효소: CA · PEPC · MDH · ME · PPDK · PCK (강의 slide 44)"],
+ segs:[
+  {lab:"C₄ · mesophyll 세포",l:"cyto",steps:[
+    R("CO₂","ca","HCO₃⁻","H₂O","H⁺"),
+    R("PEP","pepc","Oxaloacetate","HCO₃⁻","Pi"),
+    R("Oxaloacetate","mdh_nadp","Malate","NADPH","NADP⁺",{l:"chloro"})]},
+  {lab:"C₄ · bundle sheath 세포",l:"chloro",steps:[
+    R("Malate","me_nadp","Pyruvate","NADP⁺","CO₂ (→ rubisco · Calvin), NADPH"),
+    R("Pyruvate","ppdk","PEP","ATP, Pi","AMP, PPi",{note:"mesophyll로 돌아와 PEP 재생"})]},
+  {lab:"CAM (시간 분리)",l:"cyto",steps:[
+    R("PEP","pepc","Oxaloacetate","HCO₃⁻ (밤, 기공 열림)","Pi",{note:"밤"}),
+    R("Oxaloacetate","mdh_c","Malate (액포에 저장)","NADH","NAD⁺",{note:"밤"}),
+    R("Malate","me_nadp","Pyruvate","NADP⁺","CO₂ → Calvin cycle",{l:"chloro",note:"낮 · 기공 닫힘 (PEPCK형도 있음)"})]}
+ ]}
+);
+HUBS.push(
+{id:"nadh",n:"NADH / NAD⁺",kind:"보조인자",match:["nadh","nad⁺"],sum:"이화의 전자(hydride) 수집 운반체. Dehydrogenase가 기질에서 H:⁻를 받아 NADH를 만들고, Complex I이 이를 산화해 H⁺ 기울기를 만든다. NAD⁺/NADH 비는 높게 유지 (강의 Ch.17).",
+ enz:["gapdh","pdh","idh","akgdh","mdh_m","cx1","ldh"],roles:[["ov17","NAD⁺는 이화의 산화제, hydride(H:⁻) 수용"],["glycolysis","GAPDH가 생산, 혐기 시 LDH·ADH가 NAD⁺ 재생"],["tca","PDH · IDH · α-KGDH · MDH가 생산 (한 바퀴 3개)"],["etc","Complex I이 산화 → 10 H⁺ 펌프"],["shuttle","막을 못 지나 셔틀로 전자만 이동"],["betaox","3-Hydroxyacyl-CoA DH가 생산 (Ch.23)"]]},
+{id:"uq",n:"Ubiquinone (CoQ) · UQH₂",kind:"보조인자",match:["uq","uqh₂"],sum:"지질성 이동 전자 운반체. 1전자(semiquinone)·2전자 모두 가능해 2전자 운반체(NADH, FAD)와 1전자 운반체(heme, Fe-S)를 잇는다. 식물 plastoquinone이 대응 분자.",
+ enz:["cx1","sdh","cx3","etfqo","g3pdh_m"],roles:[["etc","Complex I · II · ETF:UQ · mito G3PDH가 환원 → Complex III가 산화 (Q cycle)"],["tca","SDH(Complex II)가 succinate 전자를 직접 UQ로"],["shuttle","Glycerophosphate shuttle의 전자 도착점"],["light","Plastoquinone이 PSII → cyt b₆f 운반 (UQ와 구조 유사)"]]},
+{id:"pmf",n:"H⁺ 기울기 (proton-motive force)",kind:"분자",match:[],sum:"막을 사이에 둔 pH 차이와 막전위. 전자 전달이 만들고 ATP synthase가 소비한다 (Mitchell chemiosmotic hypothesis). Mitochondria는 matrix → IMS, 엽록체는 stroma → lumen으로 펌프.",
+ enz:["cx1","cx3","cx4","atps","ucp1","b6f","cfatp"],roles:[["etc","Complex I · III · IV가 IMS로 펌프 (NADH 10 H⁺)"],["oxphos","ATP synthase가 3.7 H⁺/ATP 소비, UCP-1·uncoupler가 열로 소실"],["light","PSII 물 분해 + cyt b₆f가 lumen으로 펌프 → CF₁CF₀ (14 H⁺ → 3 ATP)"],["tca","MPC가 pyruvate와 H⁺ 공수송"]]},
+{id:"pg3",n:"3-Phosphoglycerate",kind:"분자",match:["3-phosphoglycerate","3-pg"],sum:"Glycolysis 중간체이자 Calvin cycle의 첫 고정 산물. Serine family 아미노산의 출발점이고 광호흡의 회수 지점.",
+ roles:[["glycolysis","PGK 산물 → PGAM"],["calvin","Rubisco 산물 (CO₂ 고정) → PGK + NADP-GAPDH로 환원"],["photoresp","Oxygenase 산물 + glycerate kinase로 회수"],["aasyn","PHGDH → serine · glycine · cysteine (Ch.25)"],["gng","PGK 역방향 (Ch.22)"]]},
+{id:"glyox",n:"Glyoxylate",kind:"분자",match:["glyoxylate"],sum:"2C aldehyde-acid. 식물에서 두 가지 전혀 다른 맥락 — glyoxylate cycle(지방 → 탄수화물)과 광호흡(phosphoglycolate 처리) — 에 등장.",
+ roles:[["anap","Isocitrate lyase 산물 → malate synthase가 acetyl-CoA와 축합"],["photoresp","Glycolate oxidase 산물 → transamination으로 glycine"]]}
+);
+(function(){
+ const add=(id,rs,enz)=>{const hb=HUBS.find(x=>x.id===id);if(!hb)return;hb.roles=rs.concat(hb.roles);if(enz)hb.enz=(hb.enz||[]).concat(enz);};
+ add("pyruvate",[["glycolysis","Glycolysis 산물: 호기 → PDH, 혐기 → lactate, 효모 → ethanol"],["tca","MPC로 matrix 유입 → PDH complex"],["anap","PC로 OAA (동물 핵심 anaplerosis)"],["c4cam","Bundle sheath malic enzyme 산물 → PPDK로 PEP 재생"]]);
+ add("oaa",[["tca","CS 기질 · MDH 산물 (matrix 농도 낮음)"],["anap","PC · PEPC로 보충"],["shuttle","막을 못 지나 malate · aspartate로 셔틀"],["c4cam","PEPC 산물 → malate로 CO₂ 운반"]]);
+ add("acetylcoa",[["tca","PDH 산물 · CS로 OAA와 축합"],["anap","Glyoxylate cycle은 acetyl-CoA 2개로 C4를 net 합성 (식물·세균)"],["ov17","이화 stage 2의 공통 산물"]]);
+ add("citrate",[["tca","CS 산물 → aconitase; 3차 알코올이라 isomerization 필요"],["glycolysis","PFK allosteric 억제"]]);
+ add("tpp",[["tca","PDH E1 · α-KGDH (α-keto acid 탈탄산)"],["glycolysis","효모 pyruvate decarboxylase (교재)"]],["akgdh","pdc_y"]);
+ add("amp",[["glycolysis","PFK (+) · PK (+): 에너지 부족 지표"],["tca","α-KGDH (+) · PDH (+)"]],["pk","akgdh"]);
+ add("nadph",[["light","FNR이 ferredoxin 전자로 생산"],["calvin","NADP-GAPDH가 소비 (hexose당 12)"],["c4cam","NADP-MDH 소비 / NADP-malic enzyme 생산"],["glycolysis","Warburg: 암세포는 glucose를 PPP로 돌려 NADPH 확보"],["ov17","동화(환원적 생합성)의 환원력 운반체"]]);
+ add("g6p",[["glycolysis","Hexokinase 산물 · 억제자, PGI로 F-6-P"],["sugars","Galactose(Leloir) · glycogen이 G-1-P → G-6-P로 합류"]]);
+ add("glycerol",[["sugars","Glycerol kinase → G3P dehydrogenase → DHAP"],["shuttle","Glycerophosphate shuttle 운반체"]]);
+ add("serine",[["photoresp","Glycine 2개 → serine + CO₂ (mitochondria)"]]);
+ add("fumarate",[["tca","SDH 산물 → fumarase"]]);
+ add("thf",[["photoresp","Glycine decarboxylase · SHMT가 사용 (mitochondria)"]]);
+})();
+CMP.push(
+{t:"Catabolism vs Anabolism",h:["Catabolism (이화)","Anabolism (동화)"],r:[["방향","수렴: 다양한 기질 → 적은 종류의 산물","발산: 적은 전구체 → 다양한 생체분자"],["에너지","방출 (ATP 생성)","소비 (ATP 사용)"],["산화·환원","산화적 — NAD⁺가 전자 수집","환원적 — NADPH가 전자 공급"],["최종 산물","CO₂ · H₂O · NH₃","단백질 · 핵산 · 다당 · 지질"],["예","Glycolysis · β-oxidation · TCA","GNG · FA 합성 · 아미노산 합성"]]},
+{t:"Hexokinase vs Glucokinase",h:["Hexokinase (I–III)","Glucokinase (IV)"],r:[["Glucose Km","0.1 mM → 평소 늘 활성","5 mM → glucose 풍부할 때만"],["조직","뇌 · 골격근","간 · 췌장 β-cell"],["G-6-P 억제","받음 (product inhibition)","받지 않음 (교재)"],["역할","세포의 에너지용 glucose 포획","간: 식후 glycogen 저장 / β-cell: glucose sensor → insulin"]]},
+{t:"PSII vs PSI",h:["Photosystem II","Photosystem I"],r:[["반응중심","P680","P700"],["최종 전자 수용체","Quinone (PQ)","Ferredoxin"],["하는 일","물 분해 → O₂, H⁺ (lumen)","NADP⁺ → NADPH"],["주요 subunit","D1 · D2 (R. viridis L · M과 유사)","PsaA · PsaB · PsaC"],["특수 cofactor","Mn₄CaO₅ (OEC), pheophytin","A₀ (Chl a), A₁ (phylloquinone), Fe-S"],["순환 광인산화","관여 안 함","단독으로 수행 (ATP만)"]]},
+{t:"Oxidative phosphorylation vs Photophosphorylation",h:["Mitochondria","Chloroplast"],r:[["전자 공여 → 수용","NADH · FADH₂ → O₂","H₂O → NADP⁺"],["에너지원","기질 산화","빛"],["H⁺ 펌프 방향","Matrix → IMS","Stroma → thylakoid lumen"],["Quinone · 이동 운반체","UQ · cytochrome c (heme)","PQ · plastocyanin (Cu)"],["bc 복합체","Complex III (bc₁)","Cytochrome b₆f"],["ATP synthase c-ring","c₈ (사람) → 2.7 H⁺/ATP","c₁₄ → 4.7 H⁺/ATP"]]},
+{t:"Glycerophosphate vs Malate–aspartate shuttle",h:["Glycerophosphate shuttle","Malate–aspartate shuttle"],r:[["Matrix로 들어가는 형태","FADH₂ (mito G3PDH) → UQ","NADH (matrix MDH)"],["Complex I","우회","통과"],["H⁺ / ATP (NADH당)","6 H⁺ · 1.6 ATP","10 H⁺ · 2.7 ATP"],["Glucose당 ATP","32.0","34.2"],["가역성","비가역","가역"],["운반체","없음 (막 바깥면 효소)","Malate–α-KG · Glu–Asp antiporter"]]},
+{t:"TCA cycle vs Glyoxylate cycle",h:["TCA cycle","Glyoxylate cycle"],r:[["분포","모든 호기성 세포","식물 · 세균 · 곰팡이 · 원생생물 (동물 없음)"],["장소","Mitochondrial matrix","Glyoxysome (식물) · cytoplasm (효모·조류)"],["고유 효소","IDH · α-KGDH (탈탄산)","Isocitrate lyase · Malate synthase"],["CO₂ 방출","2개/바퀴","없음"],["Acetyl-CoA 투입","1개","2개 → C4 1개 net"],["의미","Acetyl-CoA 산화 · 에너지","지방산(acetate) → 탄수화물 (종자 발아)"]]},
+{t:"C₃ vs C₄ vs CAM",h:["C₃","C₄","CAM"],r:[["첫 CO₂ 고정","Rubisco → 3-PG","PEPC → OAA (mesophyll)","PEPC → OAA (밤)"],["분리 방식","없음","공간 (mesophyll / bundle sheath)","시간 (밤 / 낮)"],["Calvin cycle 장소","Mesophyll","Bundle sheath","같은 세포 (낮)"],["광호흡","많음 (고온·가뭄 시)","적음","적음"],["대표","대부분 식물","옥수수 · 사탕수수 · 수수","다육식물 (Crassulaceae)"]]},
+{t:"PDH complex vs α-KGDH complex",h:["PDH complex","α-KGDH complex"],r:[["기질 → 산물","Pyruvate → acetyl-CoA","α-KG → succinyl-CoA"],["위치","TCA 입구 (glycolysis와 연결)","TCA step 4"],["Coenzyme","TPP · lipoic acid · CoA · FAD · NAD⁺","같음 (구조·기전 거의 동일)"],["억제","ATP · NADH · acetyl-CoA · GTP, PDK 인산화","NADH · succinyl-CoA"],["활성","NAD⁺ · CoA · AMP, PDP (Ca²⁺ · insulin)","AMP"]]}
+);
+CQ.push(
+[17,"Catabolism 세 단계 중 stage 2의 공통 산물은?",["Acetyl-CoA","Pyruvate","Glucose","NADPH"],"Stage 1 고분자 → building block, stage 2 → acetyl-CoA, stage 3 → CO₂ · H₂O · NH₃ (강의 Fig. 17.7).","ov17"],
+[17,"세포 내 nicotinamide 보조인자 비율로 옳은 것은?",["NAD⁺/NADH는 높고 NADP⁺/NADPH는 낮다","둘 다 높다","NAD⁺/NADH는 낮고 NADP⁺/NADPH는 높다","둘 다 1에 가깝다"],"NAD⁺는 이화의 산화제, NADPH는 동화의 환원제로 쓰이게 유지된다. 2'-phosphate는 산화환원 능력이 아니라 효소가 둘을 구분하게 하는 표지 (강의).","ov17"],
+[17,"반대 방향의 이화·동화 경로가 적어도 한 단계에서 서로 다른 효소를 쓰는 이유는?",["두 경로를 독립적으로 조절하기 위해","ATP를 아끼기 위해","중간체를 공유하지 않기 위해","항상 다른 compartment에서 일어나기 때문에"],"평행 경로는 최소 한 단계가 달라야 따로 조절된다 (강의 Fig. 17.8: glycolysis vs GNG, FA 분해 vs 합성).","ov17"],
+[17,"Facultative anaerobe가 O₂ 대신 쓸 수 있는 전자 수용체의 예는?",["Nitrate (NO₃⁻)","CO₂","Glucose","NADPH"],"강의: facultative anaerobe(E. coli)는 O₂ 대신 nitrate 같은 다른 전자 수용체를 쓴다. Obligate anaerobe(C. botulinum)는 O₂에 오히려 독성.","ov17"],
+[18,"Glycolysis에서 세포 내 ΔG가 크게 음수여서 조절점이 되는 세 효소는?",["Hexokinase · PFK · Pyruvate kinase","Hexokinase · Aldolase · Enolase","PFK · GAPDH · PGK","PGI · TPI · PGAM"],"나머지 7단계는 평형 근처(ΔG ≈ 0)라 가역적이다 (강의 Fig. 18.22).","glycolysis"],
+[18,"Hexokinase와 glucokinase의 차이로 옳은 것은?",["Glucokinase는 Km이 약 5 mM라 glucose가 많을 때만 활성","Hexokinase의 Km이 glucokinase보다 높다","Glucokinase는 뇌·근육에 많다","Hexokinase는 G-6-P에 의해 활성화된다"],"Hexokinase(I–III): Km 0.1 mM, 뇌·근육, G-6-P가 억제. Glucokinase(IV): Km 5 mM, 간·췌장 β-cell(glucose sensor) (강의).","glycolysis"],
+[18,"PFK가 높은 ATP에서 억제되는 방식은?",["ATP가 낮은 친화도의 조절 자리에 결합해 F-6-P 곡선을 sigmoid로 만든다","ATP가 기질 자리를 경쟁적으로 막는다","ATP가 PFK를 인산화한다","ATP가 F-2,6-BP를 분해한다"],"PFK의 ATP 자리는 두 개(고친화도 기질 자리, 저친화도 조절 자리). ATP가 많으면 cooperative해지고 F-6-P Km이 오른다. F-2,6-BP가 이 억제를 되돌린다 (강의 Fig. 18.9–18.11).","glycolysis"],
+[18,"Arsenate가 있을 때 glycolysis의 net ATP 수는?",["0","2","4","1"],"Arsenate가 GAPDH에서 Pi 대신 쓰여 1-arseno-3-PG가 되고 자발적으로 3-PG로 분해 → PGK 단계를 건너뛴다 (강의).","glycolysis"],
+[18,"GAPDH 기전의 순서로 옳은 것은?",["Cys-SH와 thiohemiacetal → NAD⁺로 hydride → thioester → phosphorolysis","Schiff base → enolate → 가수분해","Phospho-His 중간체 → phosphoryl 이동","Enediol 중간체 → 이성질화"],"Cys149가 G3P와 thiohemiacetal을 만들고 hydride를 NAD⁺에 넘겨 thioester가 된 뒤, Pi가 공격(phosphorolysis)해 1,3-BPG가 나온다 (강의 Fig. 18.14).","glycolysis"],
+[18,"동물 aldolase(Class I)의 촉매 특징은?",["Active-site Lys와 기질이 Schiff base를 만든다","Zn²⁺가 enolate를 안정화한다","Phospho-His 중간체를 만든다","NAD⁺가 필요하다"],"Class I(동물)은 Schiff base가 electron sink, 금속 불필요. Class II(세균·곰팡이)는 Zn²⁺ (강의).","glycolysis"],
+[18,"적혈구 2,3-BPG에 대한 설명으로 옳은 것은?",["PGK 반응을 우회해 만들어지며 deoxyhemoglobin에 결합해 O₂ 친화도를 낮춘다","PK 반응에서 생긴다","Hemoglobin의 Fe에 직접 결합한다","O₂ 친화도를 높인다"],"Bisphosphoglycerate mutase가 1,3-BPG → 2,3-BPG, phosphatase가 → 3-PG. 적혈구에 4–5 mM, Fe에서 먼 β subunit 사이에 붙는 allosteric effector (강의).","glycolysis"],
+[18,"Phosphoglycerate mutase가 작동하려면 소량 필요한 것은?",["2,3-BPG (active-site His 인산화)","ATP","NAD⁺","Thiamine pyrophosphate"],"Zelda Rose: 2,3-BPG가 active-site His를 인산화해야 phospho-His 기전이 시작된다 (강의).","glycolysis"],
+[18,"혐기 조건에서 LDH(동물)·ADH(효모) 반응의 핵심 의미는?",["GAPDH가 쓸 NAD⁺ 재생","ATP 추가 생성","CO₂ 고정","NADPH 생성"],"NADH를 산화해 NAD⁺를 돌려줘야 GAPDH 단계가 계속된다 (강의 Fig. 18.21).","glycolysis"],
+[18,"PK-M2에 대한 설명으로 옳은 것은?",["Dimer는 PEP로 단백질을 인산화하는 protein kinase이며 SAICAR가 촉진한다","Tetramer만 protein kinase 활성이 있다","간에서만 발현된다","SAICAR가 pyruvate kinase 활성을 높여 lactate를 늘린다"],"Tetramer = pyruvate kinase, dimer = protein kinase(PEP 기질). Purine 합성 중간체 SAICAR(Ch.26)가 kinase 활성을 높여 증식 세포의 purine 합성 유전자를 켠다 (강의).","glycolysis"],
+[18,"정상 산소에서 HIF-1α가 분해되는 과정은?",["PHD가 Pro를 hydroxylation → VHL(E3 ligase) 결합 → proteasome","HIF-1β와 결합해 HRE에 붙는다","PKA가 인산화해 핵으로 보낸다","ARD1이 탈아세틸화해 안정화한다"],"저산소에서는 PHD가 꺼져 HIF-1α가 안정화되고 HIF-1β와 HRE에 결합 → glycolysis 효소 발현↑ (강의).","glycolysis"],
+[18,"간에서 fructose 분해가 조절되지 않는 이유는?",["Fructokinase → F-1-P → aldolase B로 PFK를 건너뛴다","Hexokinase가 fructose를 F-6-P로 만든다","Fructose가 PFK를 활성화한다","Fructose는 TCA로 바로 들어간다"],"PFK를 우회해 조절 없이 triose가 쏟아져 들어온다 → 과다 섭취 시 지방간 (강의).","sugars"],
+[18,"Classic galactosemia의 결손 효소는?",["Galactose-1-P uridylyltransferase","Galactokinase","UDP-galactose 4-epimerase","Phosphoglucomutase"],"GALT 결손(상염색체 열성) → Gal-1-P 축적 → 백내장·신경 장애. 성인은 UDP-glucose pyrophosphorylase가 일부 처리 (강의).","sugars"],
+[18,"Galactose-1-P uridylyltransferase의 kinetic 기전은?",["Ping-pong (E-His-UMP 중간체)","Sequential ordered","Random sequential","단일 기질 Michaelis–Menten"],"UDP-glucose가 UMP를 효소 His에 넘기고 G-1-P가 떠난 뒤, Gal-1-P가 UMP를 받아 UDP-galactose (강의 Fig. 18.25).","sugars"],
+[19,"PDH complex의 5가지 coenzyme이 아닌 것은?",["Biotin","TPP","Lipoic acid","FAD"],"TPP(E1), lipoic acid·CoA(E2), FAD·NAD⁺(E3). Biotin은 carboxylase(PC, ACC)의 보조인자 (강의).","tca"],
+[19,"PDH를 끄는 covalent 조절은?",["PDK가 E1을 인산화","PDP가 E1을 탈인산화","PKA가 E2를 인산화","Ca²⁺가 E1을 직접 인산화"],"인산화 = 불활성. PDK는 NADH·acetyl-CoA로 활성화되고, PDP는 Ca²⁺·insulin으로 활성화된다 (강의 Fig. 19.19).","tca"],
+[19,"TCA가 acetyl-CoA를 바로 쪼개지 않고 OAA와 축합하는 이유는?",["Acetate는 β-carbon이 없어 β-cleavage를 할 수 없다","OAA가 ATP를 공급한다","Acetyl-CoA는 막을 못 지난다","CO₂를 고정하기 위해"],"C–C 절단은 carbonyl의 α–β 사이(β-cleavage, aldolase처럼)나 α-hydroxyketone의 α-cleavage로 일어나는데 acetate는 둘 다 어렵다 (강의).","tca"],
+[19,"Aconitase가 citrate를 isocitrate로 바꾸는 이유는?",["Citrate의 3차 알코올은 산화가 어려워 2차 알코올로 바꾼다","탈탄산을 위해","NADH를 만들기 위해","Fe-S cluster를 재생하기 위해"],"Isocitrate의 2차 -OH는 IDH가 쉽게 산화한다. [4Fe-4S]의 추가 Fe가 Lewis acid로 작용 (강의).","tca"],
+[19,"Fluoroacetate가 TCA를 막는 지점은?",["Fluorocitrate가 aconitase를 억제","Citrate synthase를 직접 억제","SDH 경쟁적 억제","α-KGDH 억제"],"Fluoroacetate 자체는 분리한 TCA 효소를 억제하지 않고, 두 단계 만에 fluorocitrate가 되어 aconitase를 막는다 (강의).","tca"],
+[19,"TCA cycle에서 substrate-level phosphorylation을 하는 효소는?",["Succinyl-CoA synthetase","Isocitrate dehydrogenase","Fumarase","Citrate synthase"],"Succinyl-CoA의 thioester 에너지로 GDP → GTP, NDK가 ATP로 (강의).","tca"],
+[19,"Succinate dehydrogenase가 NAD⁺ 대신 FAD를 쓰는 이유는?",["반응이 NAD⁺를 환원할 만큼 발열적이지 않다","FAD가 막에 녹기 때문","Fe-S가 NAD⁺를 분해한다","Succinate가 hydride를 줄 수 없다"],"강의: 'not sufficiently exergonic to reduce NAD, but enough to reduce FAD'. 전자는 FAD → Fe-S → UQ로 바로 ETC에.","tca"],
+[19,"Malate dehydrogenase(ΔG°' +29.7 kJ/mol)가 진행되는 이유는?",["Citrate synthase가 OAA를 빠르게 소비해 끌어당긴다","ATP가 공급된다","Matrix OAA 농도가 높다","NADH가 기질로 쓰인다"],"OAA 농도는 매우 낮게 유지되고 CS 반응의 큰 음의 ΔG가 MDH를 앞으로 끈다 (강의).","tca"],
+[19,"TCA 조절 효소와 억제자가 바르게 짝지어진 것은?",["α-KGDH — NADH · succinyl-CoA","Citrate synthase — ADP","IDH — NAD⁺","PDH — AMP"],"CS: ATP·NADH·succinyl-CoA ⊣ / IDH: ATP·NADH ⊣, ADP·NAD⁺ ⊕ / α-KGDH: NADH·succinyl-CoA ⊣, AMP ⊕ / PDH: ATP·NADH·acetyl-CoA ⊣, NAD⁺·CoA·AMP ⊕ (강의).","tca"],
+[19,"Acetyl-CoA의 methyl 탄소는 언제 CO₂가 되나?",["들어온 뒤 두 바퀴를 더 완전히 살아남는다","첫 바퀴에서 바로","두 번째 바퀴에서","CO₂가 되지 않는다"],"Carbonyl C는 두 번째 바퀴에서 CO₂, methyl C는 두 바퀴 더 살아남는다. 한 바퀴에서 끊기는 C–C 결합은 앞 바퀴에 들어온 것 (강의).","tca"],
+[19,"동물에서 가장 중요한 anaplerotic 반응을 촉매하는 효소는?",["Pyruvate carboxylase","PEP carboxylase","PEP carboxykinase","Malate synthase"],"PEP carboxylase는 식물·효모·세균에만 있고, PEPCK는 OAA를 강하게 붙잡아 PEP 방향으로만 간다 (강의).","anap"],
+[19,"Glyoxylate cycle에서 TCA의 탈탄산 단계를 우회하는 두 효소는?",["Isocitrate lyase · Malate synthase","IDH · α-KGDH","PC · PEPCK","ATP-citrate lyase · Malic enzyme"],"Isocitrate → succinate + glyoxylate, glyoxylate + acetyl-CoA → malate. CO₂를 잃지 않아 acetate에서 탄수화물을 net 합성 (강의).","anap"],
+[19,"강의 기준, glyoxysome이 mitochondria에서 '빌려' 쓰는 반응이 아닌 것은?",["Isocitrate lyase","Succinate dehydrogenase","Fumarase","Malate dehydrogenase"],"Glyoxysome에는 SDH·fumarase·MDH가 없어 succinate → OAA를 mitochondria에서 빌린다 (강의 Fig. 19.20).","anap"],
+[20,"H⁺를 펌프하지 않는 complex는?",["Complex II","Complex I","Complex III","Complex IV"],"Complex II는 전자만 UQ로 넘긴다 → succinate 6 H⁺, NADH 10 H⁺ (강의).","etc"],
+[20,"Q cycle의 순 결과(2e⁻ 기준)는?",["UQH₂ 1개 산화 · cyt c 2개 환원 · matrix 2H⁺ 흡수 · IMS로 4H⁺ 방출","UQH₂ 2개 산화 · cyt c 1개 환원","UQ 1개 환원 · H⁺ 이동 없음","Cyt c 4개 환원 · 8H⁺ 방출"],"2전자 운반체 UQH₂를 1전자 운반체(heme b_L·b_H, Fe-S, cyt c₁)와 연결하는 'unbalanced proton pump' (강의).","etc"],
+[20,"Cyanide·azide·CO가 억제하는 곳은?",["Complex IV heme a₃의 Fe³⁺","Complex I의 FMN","ATP synthase F₀","Complex III의 Qp site"],"Complex IV의 heme a₃에 단단히 결합. Rotenone은 Complex I, oligomycin은 ATP synthase (강의).","etc"],
+[20,"Complex IV의 전자 경로 순서는?",["Cyt c → CuA → heme a → heme a₃/CuB → O₂","Cyt c → heme a₃ → CuA → O₂","CuB → CuA → heme a → O₂","Heme a → cyt c → CuA → O₂"],"전자 4개가 cyt c 4분자에서 하나씩 들어와 O₂를 2H₂O로 환원 (강의 Fig. 20.15).","etc"],
+[20,"Boyer의 ¹⁸O exchange 실험에서 밝혀진 ATP synthase의 에너지 요구 단계는?",["합성된 ATP를 효소에서 방출하는 단계","ADP와 Pi가 결합하는 단계","H⁺가 c-ring에 결합하는 단계","γ subunit이 회전을 시작하는 단계"],"효소에 결합한 ADP + Pi → ATP는 ΔG ≈ 0 (¹⁸O가 Pi의 네 자리 모두에 들어감). 기울기 에너지는 ATP를 떼어 내는 데 쓰인다 (강의).","oxphos"],
+[20,"사람 mitochondria에서 NADH 1개당 ATP 수(P/O)는?",["약 2.7","약 3.0","약 1.6","약 2.0"],"c₈: 8H⁺/3ATP = 2.7 H⁺ + 수송 1 H⁺ = 3.7 H⁺/ATP. NADH 10 ÷ 3.7 = 2.7, succinate 6 ÷ 3.7 = 1.6 (강의).","oxphos"],
+[20,"ATP–ADP translocase가 ATP 1개를 내보낼 때의 비용은?",["H⁺ 1개가 matrix로 들어오는 것과 같다","ATP 1개","GTP 1개","비용 없음"],"ATP⁴⁻ 유출 / ADP³⁻ 유입 = 음전하 1개 순 유출 → H⁺ 1개 유입과 같음 (강의).","oxphos"],
+[20,"Uncoupler의 공통 성질은?",["해리 가능한 H⁺를 가진 소수성 분자로 막을 오가며 H⁺ 기울기를 없앤다","ATP synthase F₁에 결합해 회전을 막는다","Complex IV를 억제한다","Cytochrome c를 방출시킨다"],"전자 전달은 계속되지만 ATP는 만들어지지 않고 열이 난다. 내인성 uncoupler: 갈색지방 UCP-1 (강의).","oxphos"],
+[20,"Racker–Stoeckenius 재구성 실험이 보인 것은?",["H⁺ 기울기만으로 ATP synthase가 ATP를 만든다","전자 전달에 고에너지 중간체가 필요하다","Complex I이 H⁺를 펌프한다","Cytochrome c가 수용성이다"],"Bacteriorhodopsin(빛 구동 H⁺ pump)과 ATP synthase만 넣은 inside-out 소포에 빛을 비추면 ATP 합성 → chemiosmotic hypothesis 확인 (강의, 1974).","oxphos"],
+[20,"Malate–aspartate shuttle을 쓸 때 glucose 1개 완전 산화의 ATP 수는?",["34.2","32.0","37.6","30.0"],"Glycerol-3-P shuttle 32.0, malate–Asp 34.2 (c₈ 가정). 세균(c₁₀, 셔틀·수송 비용 없음)은 37.6 (강의).","shuttle"],
+[20,"Glycerophosphate shuttle에서 cytosolic NADH의 전자가 들어가는 곳은?",["Mitochondrial G3PDH의 FAD → UQ","Complex I","Cytochrome c","Matrix NAD⁺"],"Complex I을 건너뛰어 6 H⁺만 펌프된다 (강의 Fig. 20.30).","shuttle"],
+[21,"PSII와 PSI에 대한 설명으로 옳은 것은?",["PSII는 물을 분해하고 quinone이, PSI는 ferredoxin이 최종 전자 수용체","PSI가 O₂를 발생시킨다","PSII의 최대 흡수는 700 nm","PSI는 plastoquinone으로 전자를 넘긴다"],"PSII(P680): 물 분해·O₂, quinone 수용체. PSI(P700): ferredoxin 수용체 → NADPH (강의).","light"],
+[21,"암적응 엽록체에 짧은 섬광을 줄 때 O₂가 처음 최대로 나오는 것은?",["세 번째 섬광 (이후 4번째마다)","첫 번째 섬광","네 번째 섬광","매 섬광마다 같다"],"PSII는 5개 산화 상태를 돌며 매번 e⁻ 1개·H⁺ 1개를 잃고 다섯 번째에서 O₂를 낸다 (강의).","light"],
+[21,"Cytochrome b₆f complex와 기능이 가장 비슷한 mitochondrial complex는?",["Complex III","Complex I","Complex II","Complex IV"],"둘 다 quinol을 산화하며 H⁺ 기울기를 만든다 (강의).","light"],
+[21,"순환 광인산화의 산물은?",["ATP만 (NADPH · O₂ 없음)","ATP + NADPH","NADPH + O₂","O₂만"],"PSI만 쓰고 ferredoxin의 전자가 PQ → b₆f → plastocyanin → P700⁺로 돌아온다 (강의).","light"],
+[21,"Chloroplast ATP synthase가 14 H⁺로 만드는 ATP 수는?",["3","2","4","14"],"CF₀ c-ring 14개 → 한 바퀴에 3 ATP. Photon 8개 → O₂ 1 · NADPH 2 · H⁺ 14 → ATP 3 (강의).","light"],
+[21,"Calvin cycle에서 hexose 1개(6 CO₂)를 만드는 데 드는 ATP·NADPH는?",["18 ATP · 12 NADPH","12 ATP · 18 NADPH","6 ATP · 6 NADPH","9 ATP · 6 NADPH"],"환원에 12 ATP + 12 NADPH, RuBP 재생(PRK)에 6 ATP → NADPH : ATP = 2 : 3 (강의).","calvin"],
+[21,"Rubisco의 활성형은?",["ECM: Lys201 carbamylation + Mg²⁺","E: 아무것도 붙지 않은 형태","EC: carbamylation만 된 형태","E·RuBP 복합체"],"RuBP는 불활성 E형에 단단히 붙는 억제자 → rubisco activase가 ATP로 떼어 낸 뒤 carbamylation·Mg²⁺로 활성 (강의).","calvin"],
+[21,"빛이 Calvin cycle 효소를 간접 활성화하는 방식이 아닌 것은?",["Stroma pH를 낮춘다","Ferredoxin → thioredoxin이 disulfide를 환원","Mg²⁺를 thylakoid에서 stroma로 이동","NADPH · 환원된 ferredoxin 공급"],"빛을 받으면 H⁺가 lumen으로 펌프되어 stroma pH는 올라간다(알칼리). Rubisco·activase 등은 알칼리 pH에서 더 활성 (강의).","calvin"],
+[21,"Rubisco oxygenase 반응의 산물은?",["3-Phosphoglycerate + 2-phosphoglycolate","3-Phosphoglycerate 2개","Glycolate + CO₂","Serine + CO₂"],"O₂가 CO₂ 자리를 차지하면 CO₂ 수용체 RuBP를 잃는다 → 광호흡 (강의).","photoresp"],
+[21,"광호흡이 증가하는 조건이 아닌 것은?",["높은 CO₂ 농도","고온","가뭄 · 기공 닫힘","강한 빛"],"CO₂/O₂ 비가 낮아지는 조건(낮은 CO₂, 높은 O₂, 고온, 강한 빛, 가뭄, 기공 닫힘)에서 증가 (강의).","photoresp"],
+[21,"C₄ 경로에 대한 설명으로 옳은 것은?",["Mesophyll에서 PEP carboxylase로 CO₂를 잡아 bundle sheath로 운반하는 CO₂ 전달 시스템","Calvin cycle을 대체하는 net CO₂ 고정 경로","밤에만 CO₂를 흡수한다","Rubisco가 mesophyll에서 작동한다"],"OAA·malate가 CO₂ 운반체. 예: 옥수수·사탕수수·수수 (강의).","c4cam"],
+[21,"CAM 식물이 C₄ 식물과 다른 점은?",["CO₂ 흡수(밤)와 Calvin cycle(낮)을 시간으로 분리","세포 종류로 공간 분리","PEP carboxylase를 쓰지 않는다","Malate를 만들지 않는다"],"밤에 기공을 열어 CO₂를 malate로 액포에 저장하고, 낮에는 기공을 닫은 채 탈탄산해 Calvin cycle (강의).","c4cam"]
+);
+Object.assign(ACT,{analog:["기질 유사체 · 단계 우회","a-ind"],block:["전자 전달 · ATP 합성 차단","a-inh"],uncoupler:["Uncoupler (H⁺ 기울기 소실)","a-ind"],tracer:["진단 추적자","a-ago"]});
+DRUGS.push(
+{id:"arsenate",n:"Arsenate (AsO₄³⁻)",cat:"tox",kind:"toxin",ch:18,act:"analog",use:"(독성) 살충제 · 화학비료 성분",src:"강의",
+ targets:[["gapdh","Pi 대신 기질로 사용"],["pgk","ATP 생성 단계 우회"]],chain:["Arsenate (phosphate 유사 음이온)","GAPDH → 1-arseno-3-PG","자발적 가수분해 → 3-PG","⊣ PGK의 ATP 생성","Glycolysis net ATP 0"],
+ mech:"Phosphate와 비슷한 음이온이라 GAPDH가 Pi 대신 받아들여 1-arseno-3-phosphoglycerate를 만든다. 이것이 곧바로 3-PG로 분해되어 PGK 반응을 건너뛴다 (강의).",effect:"Glycolysis는 계속 돌지만 net ATP가 0이 된다 (강의).",pid:"glycolysis"},
+{id:"fdg",n:"2-[¹⁸F]Fluoro-2-deoxyglucose (FDG)",alias:["PET 추적자"],cat:"tox",kind:"tracer",ch:18,act:"tracer",use:"PET 종양 진단",src:"강의",
+ targets:[["hk","기질로 인산화"]],chain:["FDG 주사","GLUT로 세포 유입","Hexokinase → FDG-6-P","세포 안에 갇혀 축적","¹⁸F 양전자 → γ선 검출 → 3D 영상"],
+ mech:"Hexokinase의 기질이라 glycolysis가 빠른 종양에 많이 들어가 인산화된다 (강의). 2번 -OH가 없어 다음 단계로 거의 진행하지 못하고 머문다 (교재).",effect:"Warburg가 관찰한 종양의 높은 glycolysis를 영상화 — 종양의 위치와 범위 (강의).",pid:"glycolysis"},
+{id:"g_galactosemia",n:"Classic galactosemia",cat:"gen",kind:"disease",ch:18,act:"defect",use:"Galactose · lactose 제한 식이 (교재)",src:"강의",
+ targets:[["galt","결손 (상염색체 열성)"],["ugp","성인에서 Gal-1-P 일부 처리"]],chain:["GALT 결손","Galactose-1-P 축적","Leloir pathway 정지","백내장 · 영구 신경 장애"],
+ mech:"Galactose-1-P uridylyltransferase 결손으로 galactose를 glucose로 바꾸지 못한다. 부모 양쪽에서 결손 유전자를 받아야 발병 (강의).",effect:"백내장, 영구 신경 장애. 성인은 UDP-glucose pyrophosphorylase가 Gal-1-P를 일부 처리해 독성이 덜하다 (강의).",pid:"sugars"},
+{id:"g_fructose",n:"과당 과다 섭취와 지방간",cat:"gen",kind:"disease",ch:18,act:"indirect",use:"섭취 조절",src:"강의",
+ targets:[["frk","조절 없는 유입"],["aldob","PFK 우회"]],chain:["Fructose (간)","Fructokinase → F-1-P","Aldolase B → triose","⊣ PFK 조절 우회","TAG 합성↑ → 지방간 (hepatic steatosis)"],
+ mech:"간 fructose 분해는 PFK를 거치지 않는 조절되지 않는 경로라 기질이 그대로 쏟아져 들어온다 (강의). 늘어난 triose·acetyl-CoA가 지방산·TAG 합성으로 간다 (교재).",effect:"Hepatic steatosis (지방간) (강의).",pid:"sugars"},
+{id:"fluoroacetate",n:"Fluoroacetate",alias:["쥐약 (rodenticide)"],cat:"tox",kind:"toxin",ch:19,act:"indirect",use:"(독성) 설치류 독",src:"강의",
+ targets:[["cs","Fluoroacetyl-CoA → fluorocitrate"],["aco","Fluorocitrate가 억제"]],chain:["Fluoroacetate","→ Fluoroacetyl-CoA","Citrate synthase → fluorocitrate","⊣ Aconitase","TCA 정지"],
+ mech:"분리한 TCA 효소에는 아무 영향이 없지만, 체내에서 두 단계 만에 fluorocitrate로 바뀌어 aconitase를 억제한다 (강의).",effect:"TCA cycle 차단 → 극도로 강한 독성 (강의).",pid:"tca"},
+{id:"itaconate",n:"Itaconate",cat:"tox",kind:"modulator",ch:19,act:"reversible",use:"(내인성) 항염증 대사 신호",src:"강의",
+ targets:[["sdh","억제"],["aco","cis-aconitate에서 생성"]],chain:["cis-Aconitate","Aconitate decarboxylase → itaconate","⊣ SDH","KEAP1 Cys alkylation → 항산화·항염증 유전자↑"],
+ mech:"Succinate가 켜는 염증 유전자 발현에 맞서는 항염증 신호. SDH를 억제하고, 세포 밖으로 나가 KEAP1의 Cys를 alkylation하며 interferon 유도도 억제한다 (강의).",effect:"염증 억제 — TCA 대사물이 세포 신호로 쓰이는 예 (강의).",pid:"tca"},
+{id:"rotenone",n:"Rotenone",alias:["Amytal","Demerol (meperidine)"],cat:"tox",kind:"toxin",ch:20,act:"block",use:"(독성) 식물성 살충제 · 연구용",src:"강의",
+ targets:[["cx1","전자 전달 차단"]],chain:["Rotenone","⊣ Complex I","NADH → UQ 전자 전달 정지","H⁺ 펌핑 · ATP↓"],
+ mech:"Complex I을 억제한다 (강의). 강의 그림의 다른 Complex I 억제제: amytal(진정·수면제), demerol(합성 opioid) (교재 이름).",effect:"NADH 산화가 막혀 succinate 경로만 남는다 (교재).",pid:"etc"},
+{id:"antimycin",n:"Antimycin A",cat:"tox",kind:"toxin",ch:20,act:"block",use:"연구용 ETC 억제제",src:"교재",
+ targets:[["cx3","Q cycle 차단"]],chain:["Antimycin A","⊣ Complex III","UQH₂ → cyt c 정지"],
+ mech:"Complex III의 Qn 자리를 막아 Q cycle을 멈춘다 (교재).",effect:"Complex I·II 전자 모두 O₂까지 못 간다.",pid:"etc"},
+{id:"cyanide",n:"Cyanide · Azide · Carbon monoxide",cat:"tox",kind:"toxin",ch:20,act:"block",use:"(독성)",src:"강의",
+ targets:[["cx4","heme a₃ Fe³⁺ 결합"]],chain:["CN⁻ · N₃⁻ · CO","⊣ Complex IV (heme a₃)","O₂ 환원 정지","전 사슬 정지 · ATP↓"],
+ mech:"Cytochrome c oxidase heme a₃의 ferric form(Fe³⁺)에 단단히 결합한다 (강의).",effect:"O₂가 최종 수용체로 쓰이지 못해 산화적 인산화 전체가 멈춘다.",pid:"etc"},
+{id:"oligomycin",n:"Oligomycin",cat:"tox",kind:"toxin",ch:20,act:"block",use:"연구용 ATP synthase 억제제",src:"강의",
+ targets:[["atps","F₀ 억제"]],chain:["Oligomycin","⊣ ATP synthase F₀","H⁺ 유입 정지","ATP 합성 정지 → 전자 전달도 느려짐 (coupling)"],
+ mech:"ATP synthase F₀를 막는다 — 'F₀'라는 이름이 oligomycin 억제에서 왔다 (강의).",effect:"Coupling 때문에 H⁺ 기울기가 쌓여 전자 전달도 멈춘다 (교재).",pid:"oxphos"},
+{id:"dnp",n:"2,4-Dinitrophenol (DNP) 등 화학적 uncoupler",cat:"tox",kind:"toxin",ch:20,act:"uncoupler",use:"(독성) 과거 체중 감량제",src:"교재",
+ targets:[["atps","우회 (H⁺ 기울기 소실)"]],chain:["DNP (소수성 약산)","IMS에서 H⁺ 결합 → 막 통과 → matrix에서 해리","H⁺ 기울기 소실","전자 전달 계속 · ATP↓ · 열↑"],
+ mech:"해리 가능한 H⁺를 가진 소수성 분자가 막을 오가며 H⁺를 나른다 (강의 일반 원리). DNP는 대표 예 (교재).",effect:"산소 소비는 늘고 ATP는 줄며 열이 난다.",pid:"oxphos"},
+{id:"ucp1_th",n:"UCP-1 (thermogenin) — 비떨림 열 생산",cat:"tox",kind:"modulator",ch:20,act:"uncoupler",use:"(생리) 갈색 지방 · 동면 · 신생아 체온 유지",src:"강의",
+ targets:[["ucp1","H⁺ 통로"],["atps","우회"]],chain:["UCP-1 활성","H⁺가 ATP synthase를 거치지 않고 matrix로","기울기 에너지 → 열"],
+ mech:"갈색 지방조직 inner membrane의 내인성 uncoupler. 수동적 H⁺ 통로를 만든다 (강의).",effect:"동면 동물의 열 생산. 일부 식물도 uncoupling으로 꽃차례 온도를 높인다 (강의).",pid:"oxphos"}
+);
+KEYSTEP.pfk1={t:["cm","rl"],p:"Glycolysis",src:"강의",why:"강의: 'PFK is the committed step in glycolysis! … Also, rate-limiting step'. ΔG가 크게 음수이고 F-1,6-BP는 glycolysis에만 쓰인다. AMP·F-2,6-BP(+), ATP·citrate(−)로 조절되는 'valve'."};
+Object.assign(KEYSTEP,{
+cs:{t:["cm","rl"],p:"TCA cycle",src:"강의",why:"강의 Table 19.1 옆 표기: rate-limiting · committed step. ΔG가 크게 음수이고 NADH·succinyl-CoA·ATP가 억제한다."},
+idh:{t:["irr"],p:"TCA cycle",src:"강의",why:"강의: glycolysis처럼 TCA도 3개 반응이 핵심 조절 자리 — CS · IDH · α-KGDH. IDH는 ATP·NADH(−), ADP·NAD⁺(+)."},
+akgdh:{t:["irr"],p:"TCA cycle",src:"강의",why:"TCA 3대 조절 자리 중 하나 (강의). NADH·succinyl-CoA(−), AMP(+). 두 번째 oxidative decarboxylation."},
+pdh:{t:["irr"],p:"Pyruvate → Acetyl-CoA",src:"강의",why:"Glycolysis와 TCA를 잇는 비가역 반응. ATP·NADH·acetyl-CoA(−), NAD⁺·CoA·AMP(+), PDK 인산화(OFF)·PDP 탈인산화(ON)로 이중 조절 (강의 19.9)."},
+rubisco:{t:["rl"],p:"Calvin cycle",src:"교재",why:"Calvin cycle의 CO₂ 고정 단계이자 가장 느린 효소(kcat이 매우 낮아 많은 양이 필요) — 교재. 강의: activase·carbamylation·Mg²⁺·빛(pH)으로 조절."}
+});
+["pfk1","cs","idh","akgdh","pdh","rubisco"].forEach(id=>{if(E[id])E[id].key=KEYSTEP[id];});
+
 const DRUG_BY_ENZ={};DRUGS.forEach(d=>d.targets.forEach(t=>{(DRUG_BY_ENZ[t[0]]=DRUG_BY_ENZ[t[0]]||[]).push(d.id);}));

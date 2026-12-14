@@ -1,12 +1,12 @@
 /* ================= 전체 지도 (overview map) ================= */
-const OV_W = 2400, OV_H = 3760;
+const OV_W = 2400, OV_H = 5345;
 /* regions: [title, pid to open, x, y, w, h, chapter] */
 const OV_REG = [
  ["Pentose phosphate pathway","ppp",30,90,490,500,22],
- ["Glycolysis ↔ Gluconeogenesis","gng",540,90,430,900,22],
+ ["Glycolysis (Ch.18) ↔ GNG","glycolysis",540,90,430,900,18],
  ["Glycogen 대사","glycsyn",990,90,630,250,22],
  ["Ketone bodies","ketone",990,560,630,260,23],
- ["TCA cycle","",990,990,630,450,22],
+ ["TCA cycle (Ch.19)","tca",990,990,630,450,19],
  ["Lipolysis · FA 활성화","lipolysis",1640,90,730,330,23],
  ["β-Oxidation (+ 불포화 · peroxisome)","betaox",1640,440,730,520,23],
  ["홀수 사슬 · 분지 아미노산","betaox",1640,980,730,300,23],
@@ -26,8 +26,19 @@ const OV_REG = [
  ["Purine de novo 합성 → IMP → AMP · GMP","purine",30,2980,800,760,26],
  ["Purine 분해 · salvage → uric acid","purdeg",840,2980,600,760,26],
  ["Pyrimidine 합성 · 분해","pyrsyn",1450,2980,550,760,26],
- ["dNTP · dTMP (DNA 재료)","dntp",2010,2980,360,760,26]
+ ["dNTP · dTMP (DNA 재료)","dntp",2010,2980,360,760,26],
+ ["다른 당 · 발효 · 2,3-BPG (Ch.18)","sugars",30,3800,760,700,18],
+ ["Anaplerosis · Glyoxylate cycle (Ch.19)","anap",810,3800,520,700,19],
+ ["전자 전달 · 산화적 인산화 · NADH 셔틀 (Ch.20)","etc",1350,3800,1020,700,20],
+ ["명반응 · Z scheme","light",30,4585,620,730,21],
+ ["Calvin cycle","calvin",670,4585,640,730,21],
+ ["광호흡 (chloroplast → peroxisome → mito)","photoresp",1330,4585,600,730,21],
+ ["C₄ · CAM","c4cam",1950,4585,420,730,21]
 ];
+/* 큰 섹션 틀 (지도에서 따로 구분해 보여 줄 묶음): [제목, x, y, w, h, chapter] */
+const OV_SEC = [["식물 섹션 · 광합성 / 광호흡 (Ch.21) — 위쪽 동물 대사와 따로 봅니다",15,4530,2370,800,21]];
+/* 구역 바로가기용 큰 묶음 */
+const OV_JUMP = [["탄수화물 · 지질 (Ch.18–24)",30,90,2340,1640],["질소 · 아미노산 (Ch.25)",30,1740,2340,1190],["Nucleotide (Ch.26)",30,2980,2340,760],["Ch.18–20 보충: 다른 당 · glyoxylate · ETC",30,3800,2340,700],["식물 광합성 · 광호흡 (Ch.21)",15,4530,2370,800]];
 /* nodes: id: [label, x, y, loc, opts{m: match name, d: duplicate reference}] */
 const TC = (deg) => [Math.round(1240 + 165 * Math.cos(deg * Math.PI / 180)), Math.round(1215 + 165 * Math.sin(deg * Math.PI / 180))];
 const OV_N = {
@@ -121,25 +132,57 @@ const OV_N = {
  n_cu:["Cytosine · Uracil",1880,3080,"cyto"], n_bala:["β-Alanine + NH₄⁺ + CO₂",1880,3170,"cyto",{m:"β-Alanine"}], n_thy:["Thymine",1880,3270,"cyto"], n_baib:["β-Aminoisobutyrate",1880,3360,"cyto"],
  n_ndp:["NDP (ADP·GDP·CDP·UDP)",2190,3060,"cyto",{m:"NDP (ADP · GDP · CDP · UDP)"}], n_dndp:["dNDP → dNTP (DNA)",2190,3160,"cyto",{m:"dNDP"}],
  n_dudp:["dUDP",2090,3260,"cyto"], n_dcdp:["dCDP",2290,3260,"cyto"], n_dump:["dUMP",2190,3380,"cyto"], n_dtmp:["dTMP",2190,3480,"cyto"], n_dttp:["dTTP (DNA)",2075,3580,"cyto",{m:"dTTP"}],
- n_ch2:["CH₂-THF",2320,3430,"cyto",{m:"N⁵,N¹⁰-Methylene-THF"}], n_dhf:["DHF",2320,3570,"cyto",{m:"Dihydrofolate"}], n_thf:["THF",2190,3660,"cyto",{m:"Tetrahydrofolate"}]
+ n_ch2:["CH₂-THF",2320,3430,"cyto",{m:"N⁵,N¹⁰-Methylene-THF"}], n_dhf:["DHF",2320,3570,"cyto",{m:"Dihydrofolate"}], n_thf:["THF",2190,3660,"cyto",{m:"Tetrahydrofolate"}],
+ /* Ch.18 다른 당 · 발효 · 2,3-BPG */
+ s_fru:["Fructose (간)",130,3880,"cyto",{m:"Fructose"}], s_f1p:["Fructose-1-P",130,3975,"cyto"], s_dg:["DHAP + Glyceraldehyde",130,4070,"cyto",{m:"Glyceraldehyde"}], s_gap:["Glyceraldehyde-3-P",130,4165,"cyto",{d:1}],
+ s_man:["Mannose",330,3880,"cyto"], s_m6p:["Mannose-6-P",330,3975,"cyto"], s_f6p:["Fructose-6-P",330,4070,"cyto",{d:1}],
+ s_gal:["Galactose",520,3880,"cyto"], s_gal1p:["Galactose-1-P",520,3975,"cyto"], s_g1p:["Glucose-1-P",520,4070,"cyto",{d:1}], s_g6p:["Glucose-6-P",520,4165,"cyto",{d:1}],
+ s_udpgal:["UDP-galactose",700,3975,"cyto"], s_udpglc:["UDP-glucose",700,4070,"cyto",{d:1}],
+ s_pyr:["Pyruvate",130,4270,"cyto",{d:1}], s_acald:["Acetaldehyde + CO₂",130,4365,"cyto",{m:"Acetaldehyde"}], s_etoh:["Ethanol (효모)",130,4460,"cyto",{m:"Ethanol"}],
+ s_bpg:["1,3-BPG",360,4270,"cyto",{d:1}], s_23:["2,3-BPG (적혈구)",360,4365,"cyto",{m:"2,3-BPG"}], s_3pg:["3-Phosphoglycerate",360,4460,"cyto",{d:1}],
+ s_gly:["Glycerol",600,4270,"cyto",{d:1}], s_g3p:["Glycerol-3-P",600,4365,"cyto",{d:1}], s_dhap:["DHAP",600,4460,"cyto",{d:1}],
+ /* Ch.19 anaplerosis · glyoxylate cycle */
+ an_pep:["PEP",900,3880,"cyto",{d:1}], an_pyr:["Pyruvate",1100,3880,"cyto",{d:1}], an_oaa:["Oxaloacetate",900,3990,"mito",{d:1}], an_mal:["Malate",1210,3990,"cyto",{d:1}],
+ g_oaa:["Oxaloacetate",1070,4130,"perox",{d:1}], g_cit:["Citrate",1240,4220,"perox",{d:1}], g_icit:["Isocitrate",1240,4350,"perox",{d:1}],
+ g_suc:["Succinate → mito (SDH·fumarase·MDH)",1150,4460,"perox",{m:"Succinate"}], g_glx:["Glyoxylate",930,4400,"perox"], g_mal:["Malate",900,4220,"perox",{d:1}],
+ /* Ch.20 ETC · oxidative phosphorylation · shuttles */
+ e_nadh:["NADH",1450,3890,"mito"], e_suc:["Succinate",1650,3890,"mito",{d:1}], e_acyl:["Fatty acyl-CoA (β-ox)",1870,3890,"mito",{m:"Acyl-CoA",d:1}],
+ e_g3p:["Glycerol-3-P",2080,3890,"cyto",{d:1}], e_dhapc:["DHAP + NADH (cytosol)",2280,3890,"cyto",{m:"DHAP"}],
+ e_uq:["UQH₂ (Q pool)",1800,4010,"mem",{m:"UQH₂"}], e_cyc:["Cytochrome c (Fe²⁺)",1800,4120,"mem",{m:"Cytochrome c"}], e_h2o:["O₂ → H₂O",1800,4230,"mito",{m:"H₂O"}],
+ e_hg:["H⁺ gradient (IMS)",2080,4120,"mem"], e_atp:["ATP (matrix)",2080,4230,"mito",{m:"ATP"}], e_atpc:["ATP (cytosol)",2080,4340,"cyto",{m:"ATP"}], e_heat:["열 (thermogenesis)",2280,4120,"mito"],
+ e_oaac:["OAA + NADH (cytosol)",1480,4120,"cyto",{m:"Oxaloacetate"}], e_malc:["Malate (cytosol)",1480,4220,"cyto",{m:"Malate"}], e_malm:["Malate (matrix)",1480,4320,"mito",{m:"Malate"}],
+ e_oaam:["OAA + NADH (matrix)",1480,4420,"mito",{m:"Oxaloacetate"}], e_aspm:["Aspartate (matrix)",1660,4420,"mito",{m:"Aspartate"}], e_aspc:["Aspartate (cytosol)",1660,4220,"cyto",{m:"Aspartate"}],
+ /* Ch.21 광합성 · 광호흡 (식물 섹션) */
+ p_h2o:["2 H₂O",120,4680,"chloro",{m:"H₂O"}], p_pqh2:["PQH₂ (plastoquinol)",120,4800,"chloro",{m:"PQH₂"}], p_pc:["Plastocyanin (Cu⁺)",120,4920,"chloro"],
+ p_fd:["Ferredoxin (red)",120,5040,"chloro"], p_nadph:["NADPH",120,5160,"chloro"], p_hl:["H⁺ (lumen)",500,4800,"chloro"], p_atp:["ATP (stroma)",500,4920,"chloro",{m:"ATP"}],
+ c_rubp:["Ribulose-1,5-BP",990,4680,"chloro"], c_3pg:["3-Phosphoglycerate",1180,4790,"chloro"], c_bpg:["1,3-BPG",1180,4920,"chloro"],
+ c_g3p:["Glyceraldehyde-3-P",1180,5050,"chloro"], c_out:["Hexose → Starch · Sucrose",1180,5180,"chloro",{m:"Starch"}],
+ c_f16:["Fructose-1,6-BP",990,5130,"chloro"], c_f6p:["Fructose-6-P",800,5130,"chloro"], c_s7p:["E4P · SBP → S-7-P",800,5000,"chloro",{m:"Sedoheptulose-7-P"}],
+ c_pent:["Xu5P · R5P",800,4870,"chloro",{m:"Xylulose-5-P"}], c_ru5p:["Ribulose-5-P",800,4750,"chloro"],
+ r_rubp:["Ribulose-1,5-BP",1430,4680,"chloro",{d:1}], r_pg:["2-P-glycolate + 3-PG",1430,4800,"chloro",{m:"2-Phosphoglycolate"}], r_glc:["Glycolate",1430,4920,"chloro"],
+ r_glx:["Glyoxylate",1640,4920,"perox"], r_gly:["Glycine",1640,5040,"perox"], r_ser:["Serine (+CO₂, NH₄⁺)",1640,5160,"mito",{m:"Serine"}],
+ r_hp:["Hydroxypyruvate",1830,5160,"perox"], r_gla:["Glycerate",1830,5040,"perox"], r_3pg:["3-PG → Calvin cycle",1830,4920,"chloro",{m:"3-Phosphoglycerate"}],
+ k_pep:["PEP (mesophyll)",2040,4680,"cyto",{m:"PEP"}], k_oaa:["Oxaloacetate",2040,4800,"cyto",{d:1}], k_mal:["Malate",2040,4920,"chloro",{d:1}],
+ k_malb:["Malate (bundle sheath)",2260,4920,"chloro",{m:"Malate"}], k_pyrb:["Pyruvate + CO₂ → Calvin",2260,4800,"chloro",{m:"Pyruvate"}],
+ k_cam1:["밤: CO₂ → OAA → Malate (액포)",2160,5060,"cyto",{m:"Malate"}], k_cam2:["낮: Malate → CO₂ → Calvin",2160,5180,"chloro",{m:"Malate"}]
 };
 /* edges: [from, to, enzymeId|null, label|null, pathway tags, opts{c: curve offset, rev, lo:[dx,dy]}] */
 const OV_E = [
- ["glc","g6p","hk",null,"gng recip glycsyn"],["g6p","f6p","pgi",null,"gng recip",{rev:1}],["f6p","f16","pfk1",null,"recip"],
- ["f16","gap","aldolase",null,"gng recip",{rev:1}],["f16","dhap","aldolase","",""],["dhap","gap",null,"TPI","gng",{rev:1}],
- ["gap","bpg","gapdh",null,"gng",{rev:1}],["bpg","pg3","pgk",null,"gng",{rev:1}],["pg3","pg2","pgam",null,"gng",{rev:1}],
- ["pg2","pep","enolase",null,"gng",{rev:1}],["pep","pyr","pk",null,"recip"],["pyr","lac","ldh",null,"gng",{rev:1}],
+ ["glc","g6p","hk",null,"glycolysis gng recip glycsyn"],["g6p","f6p","pgi",null,"glycolysis gng recip",{rev:1}],["f6p","f16","pfk1",null,"glycolysis recip"],
+ ["f16","gap","aldolase",null,"glycolysis gng recip",{rev:1}],["f16","dhap","aldolase","","glycolysis"],["dhap","gap","tpi",null,"glycolysis gng",{rev:1}],
+ ["gap","bpg","gapdh",null,"glycolysis gng",{rev:1}],["bpg","pg3","pgk",null,"glycolysis gng",{rev:1}],["pg3","pg2","pgam",null,"glycolysis gng",{rev:1}],
+ ["pg2","pep","enolase",null,"glycolysis gng",{rev:1}],["pep","pyr","pk",null,"glycolysis recip"],["pyr","lac","ldh",null,"glycolysis gng",{rev:1}],
  ["f16","f6p","fbpase1",null,"gng recip",{c:140}],["g6p","glc","g6pase",null,"gng glycdeg",{c:140,cross:1}],
- ["pyr","oaa","pc",null,"gng fas",{c:70}],["oaa","pep","pepck",null,"gng",{c:50}],["glc","sorb","ar",null,"ppp"],
+ ["pyr","oaa","pc",null,"gng fas anap",{c:70}],["oaa","pep","pepck",null,"gng",{c:50}],["glc","sorb","ar",null,"ppp"],
  ["dhap","g3pl","g3pdh",null,"lipolysis cplx",{rev:1}],
  ["g6p","pgl","g6pd",null,"ppp"],["pgl","pgn","lactonase",null,"ppp"],["pgn","ru5p","pgd",null,"ppp"],
  ["ru5p","r5p","rpi",null,"ppp",{rev:1}],["ru5p","x5p","rpe",null,"ppp",{rev:1}],["x5p","s7p","tk",null,"ppp",{rev:1}],["r5p","s7p","tk","","ppp"],
  ["s7p","e4p","ta",null,"ppp",{rev:1}],["e4p","f6p","tk",null,"ppp",{c:30}],
  ["starch","glc","amylase","α-amylase · maltase","glycdeg"],["g6p","g1p","pgm_g",null,"glycsyn glycdeg",{rev:1}],
  ["g1p","udpg","ugp",null,"glycsyn"],["udpg","glyg","gs",null,"glycsyn"],["glyg","g1p","gp","GP (phosphorolysis)","glycdeg",{c:80}],
- ["pyr","accoa","pdh",null,"betaox"],["accoa","cit","cs",null,""],["oaa","cit","cs","",""],
- ["cit","icit",null,"aconitase","",{ring:1,lo:[-34,6]}],["icit","akg",null,"IDH","",{ring:1}],["akg","sca",null,"α-KGDH","",{ring:1}],["sca","suc",null,"SCS","",{ring:1}],
- ["suc","fum",null,"SDH","",{ring:1}],["fum","mal",null,"fumarase","",{ring:1}],["mal","oaa","mdh_m","MDH","",{rev:1,ring:1}],
+ ["pyr","accoa","pdh",null,"tca glycolysis betaox"],["accoa","cit","cs",null,"tca"],["oaa","cit","cs","","tca"],
+ ["cit","icit","aco","aconitase","tca",{ring:1,lo:[-34,6]}],["icit","akg","idh","IDH","tca",{ring:1}],["akg","sca","akgdh","α-KGDH","tca",{ring:1}],["sca","suc","scs","SCS","tca",{ring:1}],
+ ["suc","fum","sdh","SDH","tca etc",{ring:1}],["fum","mal","fum","fumarase","tca",{ring:1}],["mal","oaa","mdh_m","MDH","tca",{rev:1,ring:1}],
  ["accoa","aacoa","thiolase",null,"ketone"],["aacoa","hmg","hmgcs_m",null,"ketone"],["hmg","acac","hmgcl",null,"ketone aacat"],
  ["acac","bhb","bdh",null,"ketone",{rev:1}],["acac","acetone","spont","자발적","ketone"],["acac","aacoa","scot","SCOT (말초)","ketone",{c:-55}],
  ["leu","hmg","bckdh","BCAT · BCKDH …","aacat"],
@@ -209,7 +252,36 @@ const OV_E = [
  ["n_utp","n_ctp","ctps","CTP synthetase (+Gln)","pyrsyn"],["n_cu","n_bala","pyrdeg","DPD → … (3단계)","pyrsyn"],["n_thy","n_baib","pyrdeg","DPD → …","pyrsyn"],
  ["n_ndp","n_dndp","rnr","RNR","dntp"],["n_dndp","n_dudp",null,"","dntp"],["n_dndp","n_dcdp",null,"","dntp"],
  ["n_dudp","n_dump","dutpase","dUTPase","dntp"],["n_dcdp","n_dump","dcmpd","dCMP deaminase","dntp"],["n_dump","n_dtmp","ts","TS","dntp"],["n_dtmp","n_dttp","nmpk","NMPK · NDPK","dntp"],
- ["n_ch2","n_dhf","ts","","dntp"],["n_dhf","n_thf","dhfr","DHFR (NADPH)","dntp"],["n_thf","n_ch2","shmt","SHMT (Ser)","dntp"]
+ ["n_ch2","n_dhf","ts","","dntp"],["n_dhf","n_thf","dhfr","DHFR (NADPH)","dntp"],["n_thf","n_ch2","shmt","SHMT (Ser)","dntp"],
+ /* Ch.18 */
+ ["s_fru","s_f1p","frk","fructokinase","sugars"],["s_f1p","s_dg","aldob","aldolase B","sugars"],["s_dg","s_gap","trk","triose kinase","sugars"],
+ ["s_man","s_m6p","hk","HK","sugars"],["s_m6p","s_f6p","pmi","PMI","sugars",{rev:1}],
+ ["s_gal","s_gal1p","galk","galactokinase","sugars"],["s_gal1p","s_g1p","galt","GALT","sugars"],["s_g1p","s_g6p","pgm_g","PGM","sugars",{rev:1}],["s_udpgal","s_udpglc","gale","epimerase","sugars",{rev:1}],
+ ["s_pyr","s_acald","pdc_y","pyruvate decarboxylase","glycolysis"],["s_acald","s_etoh","adh","ADH (NADH)","glycolysis"],
+ ["s_bpg","s_23","bpgm","BPG mutase","glycolysis"],["s_23","s_3pg","bpgp","2,3-BPG phosphatase","glycolysis"],
+ ["s_gly","s_g3p","gk","glycerol kinase","sugars"],["s_g3p","s_dhap","g3pdh","G3PDH","sugars",{rev:1}],
+ /* Ch.19 */
+ ["an_pep","an_oaa","pepc","PEPC (식물·세균)","anap"],["an_pyr","an_oaa","pc","PC (동물 핵심)","anap"],["an_pyr","an_mal","malic","malic enzyme","anap"],
+ ["g_oaa","g_cit","cs","CS (+acetyl-CoA)","anap",{lo:[10,8]}],["g_cit","g_icit","aco","aconitase","anap"],["g_icit","g_suc","icl","isocitrate lyase","anap"],["g_icit","g_glx","icl","","anap"],
+ ["g_glx","g_mal","msyn","malate synthase (+acetyl-CoA)","anap"],["g_mal","g_oaa","mdh_m","MDH","anap"],
+ /* Ch.20 */
+ ["e_nadh","e_uq","cx1","Complex I (4H⁺)","etc"],["e_suc","e_uq","sdh","Complex II (0 H⁺)","etc tca"],["e_acyl","e_uq","etfqo","ETF:UQ (Fp3)","etc betaox"],["e_g3p","e_uq","g3pdh_m","mito G3PDH (Fp4)","etc shuttle"],
+ ["e_dhapc","e_g3p","g3pdh","cyto G3PDH","shuttle"],
+ ["e_uq","e_cyc","cx3","Complex III (4H⁺)","etc"],["e_cyc","e_h2o","cx4","Complex IV (2H⁺)","etc"],
+ ["e_hg","e_atp","atps","ATP synthase (8H⁺ → 3 ATP)","oxphos"],["e_atp","e_atpc","ant","ATP–ADP translocase","oxphos",{cross:1}],["e_hg","e_heat","ucp1","UCP-1","oxphos"],
+ ["e_oaac","e_malc","mdh_c","MDH (cyto)","shuttle"],["e_malc","e_malm","mak","malate–α-KG antiporter","shuttle"],["e_malm","e_oaam","mdh_m","MDH (mito)","shuttle"],
+ ["e_oaam","e_aspm","ast","AST","shuttle"],["e_aspm","e_aspc","gaa","Glu–Asp antiporter","shuttle"],["e_aspc","e_oaac","ast","AST","shuttle",{lo:[20,10]}],
+ /* Ch.21 */
+ ["p_h2o","p_pqh2","psii","PSII (P680) · O₂ 발생","light"],["p_pqh2","p_pc","b6f","cyt b₆f (H⁺ 펌프)","light"],["p_pc","p_fd","psi","PSI (P700)","light"],["p_fd","p_nadph","fnr","FNR","light"],
+ ["p_fd","p_pqh2",null,"순환 전자 흐름 (ATP만)","light",{c:300}],["p_hl","p_atp","cfatp","CF₁CF₀ ATP synthase (14H⁺ → 3 ATP)","light"],
+ ["c_rubp","c_3pg","rubisco","rubisco (+CO₂)","calvin"],["c_3pg","c_bpg","pgk","PGK (ATP)","calvin"],["c_bpg","c_g3p","gapdh_cp","NADP-GAPDH (NADPH)","calvin"],
+ ["c_g3p","c_out",null,"1/6 → 산물","calvin"],["c_g3p","c_f16","aldolase","TPI · aldolase","calvin",{lo:[-15,8]}],["c_f16","c_f6p","fbpase_cp","FBPase","calvin"],
+ ["c_f6p","c_s7p","tk","TK · aldolase · SBPase","calvin"],["c_s7p","c_pent","tk","transketolase","calvin"],["c_pent","c_ru5p","rpi","RPI · RPE","calvin"],["c_ru5p","c_rubp","prk","PRK (ATP)","calvin",{lo:[-15,10]}],
+ ["r_rubp","r_pg","rubisco","rubisco + O₂ (oxygenase)","photoresp"],["r_pg","r_glc","pgp","phosphatase","photoresp"],["r_glc","r_glx","glo","glycolate oxidase","photoresp"],
+ ["r_glx","r_gly","ggat","aminotransferase","photoresp"],["r_gly","r_ser","gdc","Gly decarboxylase + SHMT","photoresp"],["r_ser","r_hp","sgat","SGAT","photoresp"],
+ ["r_hp","r_gla","hpr","HPR","photoresp"],["r_gla","r_3pg","glyk","glycerate kinase","photoresp"],
+ ["k_pep","k_oaa","pepc","PEPC (CA: CO₂ → HCO₃⁻)","c4cam"],["k_oaa","k_mal","mdh_nadp","NADP-MDH","c4cam"],["k_mal","k_malb",null,"→ bundle sheath","c4cam",{lo:[0,-26]}],
+ ["k_malb","k_pyrb","me_nadp","NADP-ME","c4cam"],["k_pyrb","k_pep","ppdk","PPDK (ATP → AMP)","c4cam"],["k_cam1","k_cam2","me_nadp","탈탄산 (낮 · 기공 닫힘)","c4cam"]
 ];
 /* feedback 억제 (⊣) 태그: [억제받는 반응 "from>to", 억제자, 쪽(1 오른쪽 / -1 왼쪽)] */
 const OV_INH = [
@@ -222,7 +294,13 @@ const OV_INH = [
  ["n_r5p>n_prpp","ADP·GDP",1],["n_prpp>n_pra","AMP·GMP 계열",1],["n_prpp>n_pra","PRPP",-1,"+"],["n_imp>n_samp","AMP",-1],["n_imp>n_xmp","GMP",1],
  ["n_hyp>n_xan","Allopurinol",-1],
  ["n_hco>n_cp","UDP·UTP",1],["n_hco>n_cp","ATP·PRPP",-1,"+"],["n_cp>n_ca","CTP (E. coli)",1],
- ["n_ndp>n_dndp","dATP",1],["n_ndp>n_dndp","ATP",-1,"+"],["n_dcdp>n_dump","dTTP",1]
+ ["n_ndp>n_dndp","dATP",1],["n_ndp>n_dndp","ATP",-1,"+"],["n_dcdp>n_dump","dTTP",1],
+ ["glc>g6p","G-6-P",-1],["f6p>f16","ATP · citrate",-1,"",-11],["f6p>f16","AMP · F-2,6-BP",-1,"+",11],
+ ["pep>pyr","ATP · acetyl-CoA",1,"",-21],["pep>pyr","F-1,6-BP · AMP",1,"+",0],
+ ["pyr>accoa","ATP · NADH · acetyl-CoA",1],["accoa>cit","NADH · succinyl-CoA · ATP",1],
+ ["icit>akg","ATP · NADH",1,"",-11],["icit>akg","ADP · NAD⁺",1,"+",11],["akg>sca","NADH · succinyl-CoA",1,"",-11],["akg>sca","AMP",1,"+",11],
+ ["e_nadh>e_uq","rotenone",-1],["e_cyc>e_h2o","CN⁻ · N₃⁻ · CO",1],["e_hg>e_atp","oligomycin",1],
+ ["c_rubp>c_3pg","activase · 빛",-1,"+"],["c_rubp>c_3pg","O₂ 경쟁",1]
 ];
 
 /* short enzyme labels used on the map (cards keep full names) */
@@ -232,7 +310,7 @@ const OV_SHORT={hk:"HK",pgi:"PGI",pfk1:"PFK-1",aldolase:"aldolase",gapdh:"GAPDH"
  acs:"ACS",cpt1:"CPT-1",cpt2:"CPT-2",acad:"ACAD",ech:"ECH",hadh:"HADH",eci:"isomerase",decr:"DECR",acc:"ACC",lipin:"lipin",dgat:"DGAT",
  cds:"CDS",pis:"PIS",sms:"SMS",hmgcs_c:"HMGCS",hmgr:"HMGR",acat:"ACAT",cyp7a1:"7α-OHase",desmolase:"desmolase",nase:"nitrogenase",
  nr:"NR",nir:"NiR",gdh:"GDH",gs_n:"GS",gogat:"GOGAT",cps1:"CPS-I",otc:"OTC",ass:"ASS",asl:"ASL",arg1:"arginase",phgdh:"PHGDH",atppr:"ATP-PRT",ggk:"γ-Glu kinase",shmt:"SHMT",cbs:"CBS",cse:"CSE",
- prs:"PRPP synthetase",ppat:"Gln:PRPP AT",ntase:"5'-nucleotidase",pnp:"PNP",xo:"XO",hgprt:"HGPRT",cps2:"CPS-II",atcase:"ATCase",dhodh:"DHODH",rnr:"RNR",ts:"TS",dhfr:"DHFR"};
+ tpi:"TPI",prs:"PRPP synthetase",ppat:"Gln:PRPP AT",ntase:"5'-nucleotidase",pnp:"PNP",xo:"XO",hgprt:"HGPRT",cps2:"CPS-II",atcase:"ATCase",dhodh:"DHODH",rnr:"RNR",ts:"TS",dhfr:"DHFR"};
 /* ---------- geometry & render ---------- */
 const ovState = { vb: { x: 0, y: 0, w: OV_W, h: OV_H }, focus: "", built: false };
 function ovTextW(t, size) { let w = 0; for (const ch of String(t)) w += /[ㄱ-힣]/.test(ch) ? size * 0.98 : /[A-Z0-9]/.test(ch) ? size * 0.64 : size * 0.56; return w; }
@@ -297,6 +375,9 @@ function ovCellPanel() {
 function ovEdgeState(e) { const en = e[2] && E[e[2]]; if (S.st === "none" || !en || !en.st || !en.st[S.st]) return ""; return DIR[en.st[S.st][0]][0]; }
 function ovSvg() {
   let reg = "", edges = "", labels = "", nodes = "";
+  OV_SEC.forEach(r => {
+    reg += `<g class="ov-sec"><rect x="${r[1]}" y="${r[2]}" width="${r[3]}" height="${r[4]}" rx="22" style="fill:var(--c${r[5]});stroke:var(--c${r[5]})"/><text x="${r[1] + 18}" y="${r[2] + 34}" class="ov-sect" style="fill:var(--c${r[5]})">${h(r[0])}</text></g>`;
+  });
   OV_REG.forEach(r => {
     reg += `<g class="ov-reg"><rect x="${r[2]}" y="${r[3]}" width="${r[4]}" height="${r[5]}" rx="14" style="fill:var(--c${r[6]});stroke:var(--c${r[6]})"/>` +
       `<text x="${r[2] + 14}" y="${r[3] + 24}" class="ov-rt" ${r[1] ? `data-go="${r[1]}||" role="button" tabindex="0"` : ""} style="fill:var(--c${r[6]})">${h(r[0])}${r[1] ? " ›" : ""}</text></g>`;
@@ -314,7 +395,7 @@ function ovSvg() {
   });
   let inh = "";
   OV_INH.forEach(r => {
-    const t = pills[r[0]]; if (!t) return; const act = r[3] === "+", lab = (act ? "⊕ " : "⊣ ") + r[1], bw = ovTextW(lab, 11) + 14, x = t.x + r[2] * (t.w / 2 + 4 + bw / 2);
+    const t0 = pills[r[0]]; if (!t0) return; const t = { x: t0.x, y: t0.y + (r[4] || 0), w: t0.w }; const act = r[3] === "+", lab = (act ? "⊕ " : "⊣ ") + r[1], bw = ovTextW(lab, 11) + 14, x = t.x + r[2] * (t.w / 2 + 4 + bw / 2);
     const ed = OV_E.find(e => e[0] + ">" + e[1] === r[0]) || [], enz = ed[2];
     inh += `<g class="ov-inh${act ? " act" : ""}" data-p="${h(ed[4] || "")} __inh${enz && E[enz] && E[enz].key ? " __key" : ""}"${enz ? ` data-enz="${h(enz)}" role="button" tabindex="0"` : ""}><title>${h(r[1])} → ${h(enz ? (OV_SHORT[enz] || enzName(enz)) : "")} ${act ? "활성화" : "억제"}</title><rect x="${(x - bw / 2).toFixed(1)}" y="${(t.y - 9).toFixed(1)}" width="${bw.toFixed(1)}" height="18" rx="9"/><text x="${x.toFixed(1)}" y="${(t.y + 4).toFixed(1)}">${h(lab)}</text></g>`;
   });
@@ -326,7 +407,7 @@ function ovSvg() {
    <defs><marker id="ovArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
    <marker id="ovArrS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>
    <rect x="0" y="0" width="${OV_W}" height="${OV_H}" style="fill:var(--surface)"/>
-   <text x="30" y="58" class="ov-title">전체 대사 지도 · Ch.22–26</text>
+   <text x="30" y="58" class="ov-title">전체 대사 지도 · Ch.17–26</text>
    ${reg}<g>${edges}</g><g>${labels}</g><g>${inh}</g><g>${nodes}</g></svg>`;
 }
 function ovApplyVB() { const s = $("#ovSvg"); if (s) { const v = ovState.vb; s.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); } }
@@ -337,7 +418,40 @@ function ovZoom(f, cx, cy) {
 }
 function ovRatio() { const w = $("#ovWrap"); return w && w.clientWidth ? w.clientHeight / w.clientWidth : OV_H / OV_W; }
 function ovFit() { const r = ovRatio(); let w = OV_W, h = OV_W * r; if (h < OV_H) { h = OV_H; w = OV_H / r; } ovState.vb = { x: (OV_W - w) / 2, y: (OV_H - h) / 2, w: w, h: h }; ovApplyVB(); }
-function ovCenterOn(x, y, w) { const v = ovState.vb, r = ovRatio(); v.w = w; v.h = w * r; v.x = x - w / 2; v.y = y - v.h / 2; ovApplyVB(); }
+function ovCenterOn(x, y, w) { const r = ovRatio(); ovAnimTo({ x: x - w / 2, y: y - w * r / 2, w: w, h: w * r }); }
+/* 부드럽게 viewBox 이동 (경로·구역 확대) */
+function ovAnimTo(t) {
+  const s = Object.assign({}, ovState.vb); cancelAnimationFrame(ovState.anim || 0);
+  if (!$("#ovSvg") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { ovState.vb = t; ovApplyVB(); return; }
+  const t0 = performance.now(), D = 450;
+  const step = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+    ovState.vb = { x: s.x + (t.x - s.x) * e, y: s.y + (t.y - s.y) * e, w: s.w + (t.w - s.w) * e, h: s.h + (t.h - s.h) * e }; ovApplyVB();
+    if (k < 1) ovState.anim = requestAnimationFrame(step); };
+  ovState.anim = requestAnimationFrame(step);
+}
+function ovRectVB(x0, y0, x1, y1, pad) {
+  x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+  const r = ovRatio(); let w = Math.max(x1 - x0, 460), hh = y1 - y0;
+  if (hh < w * r) hh = w * r; else w = hh / r;
+  return { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - hh / 2, w: w, h: hh };
+}
+/* 경로(pid)의 범위: 그 경로의 구역이 있으면 구역, 없으면 그 경로로 표시된 반응들의 범위 */
+function ovBoundsFor(pid) {
+  let b = null; const add = (x0, y0, x1, y1) => { b = b ? [Math.min(b[0], x0), Math.min(b[1], y0), Math.max(b[2], x1), Math.max(b[3], y1)] : [x0, y0, x1, y1]; };
+  OV_REG.forEach(r => { if (r[1] === pid) add(r[2], r[3], r[2] + r[4], r[3] + r[5]); });
+  if (b) return b;
+  OV_E.forEach(e => { if ((" " + (e[4] || "") + " ").indexOf(" " + pid + " ") < 0) return;
+    [e[0], e[1]].forEach(id => { const q = ovBox(id); add(q.x - q.w / 2, q.y - 14, q.x + q.w / 2, q.y + 14); }); });
+  return b;
+}
+function ovZoomToPid(pid) { const b = ovBoundsFor(pid); if (b) ovAnimTo(ovRectVB(b[0], b[1], b[2], b[3], 24)); }
+function ovJump(v) {
+  if (!v) return; const k = v.charAt(0), i = +v.slice(2);
+  if (k === "a") { ovFitAnim(); return; }
+  const r = k === "s" ? [OV_JUMP[i][1], OV_JUMP[i][2], OV_JUMP[i][3], OV_JUMP[i][4]] : [OV_REG[i][2], OV_REG[i][3], OV_REG[i][4], OV_REG[i][5]];
+  ovAnimTo(ovRectVB(r[0], r[1], r[0] + r[2], r[1] + r[3], 16));
+}
+function ovFitAnim() { const r = ovRatio(); let w = OV_W, hh = OV_W * r; if (hh < OV_H) { hh = OV_H; w = OV_H / r; } ovAnimTo({ x: (OV_W - w) / 2, y: (OV_H - hh) / 2, w: w, h: hh }); }
 function ovPt(ev) { const s = $("#ovSvg"), p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(s.getScreenCTM().inverse()); return [p.x, p.y]; }
 function ovSetLoc(on) {
   ovState.locmode = on; const s = $("#ovSvg"); if (s) s.classList.toggle("locmode", on);
@@ -360,10 +474,11 @@ function renderOverview() {
   const el = $("#v-overview");
   const pids = Array.from(new Set(OV_E.map(e => (e[4] || "").split(" ")).flat().filter(Boolean)));
   el.innerHTML = `<div class="ov-bar">
-    <div class="ov-ctl"><label for="ovFocus" class="sr">강조할 경로</label><select id="ovFocus"><option value="">경로 강조: 전체</option><option value="__key">◆ 핵심 단계만 (rate-limiting · committed · 비가역)</option><option value="__drug">약물 · 질환 관련 효소만</option><optgroup label="세포 내 위치">${OV_LOCS.map(l => `<option value="@${l[0]}">${h(l[1])}</option>`).join("")}</optgroup>${CHS.map(c => `<optgroup label="${h(CH[c])}">${P.filter(p => p.ch === c && pids.indexOf(p.id) >= 0).map(p => `<option value="${p.id}">${h(p.short)}</option>`).join("")}</optgroup>`).join("")}</select>
+    <div class="ov-ctl"><label for="ovFocus" class="sr">강조할 경로</label><select id="ovFocus"><option value="">경로 강조: 전체</option><option value="__key">◆ 핵심 단계만 (rate-limiting · committed · 비가역)</option><option value="__drug">약물 · 질환 관련 효소만</option><optgroup label="세포 내 위치">${OV_LOCS.map(l => `<option value="@${l[0]}">${h(l[1])}</option>`).join("")}</optgroup>${CHS.map(c => { const ps = P.filter(p => p.ch === c && pids.indexOf(p.id) >= 0); return ps.length ? `<optgroup label="${h(CH[c])}">${ps.map(p => `<option value="${p.id}">${h(p.short)}</option>`).join("")}</optgroup>` : ""; }).join("")}</select>
+    <label for="ovJump" class="sr">구역으로 이동</label><select id="ovJump"><option value="">구역으로 이동 (확대)…</option><optgroup label="큰 묶음"><option value="a:0">지도 전체</option>${OV_JUMP.map((s, i) => `<option value="s:${i}">${h(s[0])}</option>`).join("")}</optgroup>${CHS.map(c => { const rs = OV_REG.map((r, i) => [r, i]).filter(x => x[0][6] === c); return rs.length ? `<optgroup label="${h(CH[c])}">${rs.map(x => `<option value="r:${x[1]}">${h(x[0][0])}</option>`).join("")}</optgroup>` : ""; }).join("")}</select>
     <input id="ovSearch" type="search" placeholder="분자·효소 찾기 (예: HMG-CoA, CPT-1)" autocomplete="off"></div>
-    <div class="ov-ctl"><button class="toggle" id="ovLoc" aria-pressed="${!!ovState.locmode}">세포 내 위치</button><button class="toggle" id="ovIn" aria-label="확대">＋</button><button class="toggle" id="ovOut" aria-label="축소">－</button><button class="toggle" id="ovFit">전체 보기</button></div>
-    <p class="ov-hint">드래그로 이동 · 휠/핀치로 확대 · 효소(알약)·분자(상자)를 누르면 카드, 구역 제목을 누르면 상세 도식으로 이동. 점선 상자는 다른 구역 분자의 참조입니다. ◆ 표시 효소는 핵심 단계입니다 (분홍 rate-limiting · 금색 committed · 회색 비가역). 빨간 ⊣ 태그는 억제(주로 최종산물 feedback), 초록 ⊕ 태그는 활성화입니다 (아미노산 · nucleotide 구역).</p></div>
+    <div class="ov-ctl"><button class="toggle" id="ovLoc" aria-pressed="${!!ovState.locmode}">세포 내 위치</button><button class="toggle" id="ovIn" aria-label="확대">＋</button><button class="toggle" id="ovOut" aria-label="축소">－</button><button class="toggle" id="ovToSel" title="강조한 경로가 화면에 꽉 차게 확대">강조 경로로 확대</button><button class="toggle" id="ovFit">전체 보기</button></div>
+    <p class="ov-hint">경로 강조에서 경로를 고르면 그 경로로 확대됩니다 · '구역으로 이동'으로 구역·묶음 바로가기 · 드래그로 이동 · 휠/핀치로 확대 · 효소(알약)·분자(상자)를 누르면 카드, 구역 제목을 누르면 상세 도식으로 이동. 점선 상자는 다른 구역 분자의 참조입니다. ◆ 표시 효소는 핵심 단계입니다 (분홍 rate-limiting · 금색 committed · 회색 비가역). 빨간 ⊣ 태그는 억제(feedback·억제제), 초록 ⊕ 태그는 활성화입니다. 맨 아래 초록 점선 틀은 식물(광합성·광호흡) 섹션입니다.</p></div>
    <div class="ov-layout"><div class="ov-wrap" id="ovWrap">${ovSvg()}</div><aside class="detail" id="ovDetail" aria-live="polite"></aside></div>`;
   $("#ovFocus").value = ovState.focus;
   if (!ovState.built) { ovState.built = true; if (isPhone()) ovCenterOn(860, 640, 720); else ovFit(); } else ovApplyVB(); ovHighlight(); renderDetail(); ovBind();
@@ -383,7 +498,9 @@ function ovBind() {
   });
   const end = ev => { ptrs.delete(ev.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) { ovState.dragged = moved; start = null; } };
   svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
-  $("#ovFocus").addEventListener("change", ev => { const v = ev.target.value; if (v.charAt(0) === "@") { ovSetFocusLoc(v.slice(1)); return; } ovState.focus = v; ovHighlight(); if (S.sel && S.sel.t === "cell") renderDetail(); });
+  $("#ovFocus").addEventListener("change", ev => { const v = ev.target.value; if (v.charAt(0) === "@") { ovSetFocusLoc(v.slice(1)); return; } ovState.focus = v; ovHighlight(); if (S.sel && S.sel.t === "cell") renderDetail(); if (v && v.charAt(0) !== "_") ovZoomToPid(v); });
+  $("#ovJump").addEventListener("change", ev => { ovJump(ev.target.value); ev.target.value = ""; });
+  $("#ovToSel").addEventListener("click", () => { const f = ovState.focus; if (f && f.charAt(0) !== "_" && f.charAt(0) !== "@") ovZoomToPid(f); else { const s = $("#ovFocus"); s.focus(); } });
   $("#ovSearch").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); ovFind(ev.target.value); } });
   $("#ovSearch").addEventListener("change", ev => ovFind(ev.target.value));
 }

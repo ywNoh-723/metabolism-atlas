@@ -5,7 +5,7 @@
   --up:#1b7a46; --up-bg:#d6efdf; --down:#b23d2a; --down-bg:#f6dad3; --mix:#8f630c; --mix-bg:#f3e6c5;
   --l-cyto:#efe5cf; --l-mito:#f3d9d3; --l-mem:#e6d6ee; --l-er:#dbdbf3; --l-perox:#d3ebdb; --l-chloro:#dbecc6;
   --l-bact:#e5e1cd; --l-blood:#d4e5f1; --l-gut:#eee0cc; --l-lyso:#ebd7e3; --l-sig:#e0e7e9;
-  --c22:#a85a14; --c23:#a12f47; --c24:#3655a3; --c25:#2a7653; --c26:#7d3c98;
+  --c17:#5c6670; --c18:#b5761a; --c19:#0f7a80; --c20:#b0402a; --c21:#3f7d1f; --c22:#a85a14; --c23:#a12f47; --c24:#3655a3; --c25:#2a7653; --c26:#7d3c98;
   --f-display:"Space Grotesk","IBM Plex Sans KR",system-ui,sans-serif;
   --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
@@ -17,14 +17,14 @@
   --up:#6fd39a; --up-bg:#163a26; --down:#f08a74; --down-bg:#45201a; --mix:#e7b95a; --mix-bg:#3d3015;
   --l-cyto:#36301f; --l-mito:#3d2522; --l-mem:#33263b; --l-er:#272a45; --l-perox:#1f3628; --l-chloro:#26361b;
   --l-bact:#33301f; --l-blood:#1c3140; --l-gut:#3a2f1f; --l-lyso:#3a2532; --l-sig:#22303a;
-  --c22:#e09a55; --c23:#e57891; --c24:#86a2ec; --c25:#6cc69a; --c26:#c79be0; color-scheme:dark}}
+  --c17:#a3aeb8; --c18:#e8b25e; --c19:#5cc4c9; --c20:#f08a72; --c21:#8fcf6a; --c22:#e09a55; --c23:#e57891; --c24:#86a2ec; --c25:#6cc69a; --c26:#c79be0; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0e1517; --surface:#152024; --surface2:#1d2b30; --ink:#e2eaec; --muted:#93a4ab; --line:#2b3c42;
   --accent:#57bcc1; --accent-soft:#173a3d; --accent-ink:#06191b;
   --up:#6fd39a; --up-bg:#163a26; --down:#f08a74; --down-bg:#45201a; --mix:#e7b95a; --mix-bg:#3d3015;
   --l-cyto:#36301f; --l-mito:#3d2522; --l-mem:#33263b; --l-er:#272a45; --l-perox:#1f3628; --l-chloro:#26361b;
   --l-bact:#33301f; --l-blood:#1c3140; --l-gut:#3a2f1f; --l-lyso:#3a2532; --l-sig:#22303a;
-  --c22:#e09a55; --c23:#e57891; --c24:#86a2ec; --c25:#6cc69a; --c26:#c79be0; color-scheme:dark}
+  --c17:#a3aeb8; --c18:#e8b25e; --c19:#5cc4c9; --c20:#f08a72; --c21:#8fcf6a; --c22:#e09a55; --c23:#e57891; --c24:#86a2ec; --c25:#6cc69a; --c26:#c79be0; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.55}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
@@ -273,6 +273,8 @@ nav.tabs svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stro
 #ovSvg:active{cursor:grabbing}
 .ov-title{font-family:var(--f-display);font-size:30px;font-weight:700;fill:var(--ink)}
 .ov-reg rect{fill-opacity:.06;stroke-opacity:.5;stroke-width:1.5}
+.ov-sec rect{fill-opacity:.035;stroke-width:3;stroke-dasharray:14 8;stroke-opacity:.75}
+.ov-sect{font-family:var(--f-display);font-size:26px;font-weight:700}
 .ov-rt{font-family:var(--f-display);font-size:17px;font-weight:700;cursor:pointer}
 .ov-rt:not([data-go]){cursor:default}
 .ov-e{fill:none;stroke:var(--muted);stroke-width:1.8;opacity:.85}
@@ -349,6 +351,7 @@ nav.tabs svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stro
 .dalias{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
 .dkind{font-size:10.5px;font-weight:700;padding:0 7px;border-radius:4px;line-height:1.6;background:var(--surface2);color:var(--ink)}
 .dkind.k-drug{background:var(--accent);color:var(--accent-ink)} .dkind.k-disease{background:var(--k-irr);color:var(--k-irr-bg)}
+.dkind.k-toxin{background:var(--down);color:var(--down-bg)} .dkind.k-tracer{background:var(--c19);color:#fff}
 .abadge{font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}
 .abadge.a-inh{background:var(--a-inh-bg);color:var(--a-inh)} .abadge.a-cov{background:var(--a-cov-bg);color:var(--a-cov);box-shadow:inset 0 0 0 1.5px var(--a-cov)}
 .abadge.a-ago{background:var(--a-ago-bg);color:var(--a-ago)} .abadge.a-ab{background:var(--a-ab-bg);color:var(--a-ab)}
